@@ -38,28 +38,28 @@ To use PostgreSQL, set `DATABASE_URL=postgres://user:password@host:5432/db`.
 
 ## Environment variables
 
-| Variable | Required | Description |
-| --- | --- | --- |
-| `DATABASE_URL` | yes | `postgres://…` or `pglite:<folder>` |
-| `APP_PUBLIC_URL` | in production | Public URL without a slash at the end. With `https://`, the session cookie gets the `Secure` flag and the `__Host-` prefix. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | first start | The migration creates this admin user when the database has no users. |
-| `ANTHROPIC_API_KEY` | no | Turns on the OCR on the server. |
-| `OCR_MODEL` | no | Claude model for the OCR. Default: `claude-opus-5-5`. A cheaper option is `claude-haiku-5-5`. |
-| `SESSION_TTL_DAYS` | no | Session length in days. Default: 60. |
-| `TZ` | no | Time zone for the monthly values. The Docker image uses `Europe/Prague`. |
+| Variable                                      | Required      | Description                                                                                                                 |
+| --------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                | yes           | `postgres://…` or `pglite:<folder>`                                                                                         |
+| `APP_PUBLIC_URL`                              | in production | Public URL without a slash at the end. With `https://`, the session cookie gets the `Secure` flag and the `__Host-` prefix. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | first start   | The migration creates this admin user when the database has no users.                                                       |
+| `ANTHROPIC_API_KEY`                           | no            | Turns on the OCR on the server.                                                                                             |
+| `OCR_MODEL`                                   | no            | Claude model for the OCR. Default: `claude-opus-5-5`. A cheaper option is `claude-haiku-5-5`.                               |
+| `SESSION_TTL_DAYS`                            | no            | Session length in days. Default: 60.                                                                                        |
+| `TZ`                                          | no            | Time zone for the monthly values. The Docker image uses `Europe/Prague`.                                                    |
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Development server |
-| `npm run build` | Production build (`output: standalone`) |
-| `npm run lint` / `npm run format` | Biome check / fix |
-| `npm run typecheck` | TypeScript check |
-| `npm test` | Unit tests (Vitest) |
-| `npm run db:generate` | Make a migration from changes in `src/server/db/schema.ts` |
-| `npm run db:migrate` | Run the migrations |
-| `npm run db:seed` | Add demo data |
+| Command                           | What it does                                               |
+| --------------------------------- | ---------------------------------------------------------- |
+| `npm run dev`                     | Development server                                         |
+| `npm run build`                   | Production build (`output: standalone`)                    |
+| `npm run lint` / `npm run format` | Biome check / fix                                          |
+| `npm run typecheck`               | TypeScript check                                           |
+| `npm test`                        | Unit tests (Vitest)                                        |
+| `npm run db:generate`             | Make a migration from changes in `src/server/db/schema.ts` |
+| `npm run db:migrate`              | Run the migrations                                         |
+| `npm run db:seed`                 | Add demo data                                              |
 
 ## Deployment with Docker
 
