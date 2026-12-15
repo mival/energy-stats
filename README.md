@@ -80,7 +80,7 @@ With [Dokploy](https://dokploy.com):
 1. Create a PostgreSQL service and copy its internal connection URL.
 2. Create an application from the Docker image `ghcr.io/<owner>/energy-stats:latest` (or from this repository with the Dockerfile).
 3. Set the environment variables. Set the domain and HTTPS.
-4. Optional: call the Dokploy deploy webhook after the image build is complete.
+4. Optional: save the Dokploy deploy webhook URL as the repository secret `DOKPLOY_WEBHOOK_URL`. The "Docker image" workflow then calls it after the image push.
 
 ## Photo OCR
 
