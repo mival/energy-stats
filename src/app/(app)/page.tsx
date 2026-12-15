@@ -1,13 +1,20 @@
 import Link from "next/link";
+import { Sparkline } from "@/components/sparkline";
 import { ButtonLink, Card, PageTitle } from "@/components/ui";
-import { formatDate, formatNumber } from "@/i18n";
+import { formatDate, formatNumber, intlLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
-import { intervals } from "@/lib/consumption";
+import {
+  intervals,
+  lastCompleteMonths,
+  monthly,
+  yearOverYear,
+} from "@/lib/consumption";
 import { requireUser } from "@/server/auth/session";
 import {
   latestReadings,
   metersOfPlaces,
   placesOfUser,
+  readingPointsOfMeters,
 } from "@/server/data/queries";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -20,6 +27,19 @@ export default async function DashboardPage() {
     (m) => m.active,
   );
   const latest = await latestReadings(meters.map((m) => m.id));
+  const points = await readingPointsOfMeters(meters.map((m) => m.id));
+  const tag = intlLocale(locale);
+  const monthFormat = new Intl.DateTimeFormat(tag, {
+    month: "short",
+    year: "numeric",
+  });
+  const monthLabel = (m: { year: number; month: number }) =>
+    monthFormat.format(new Date(m.year, m.month, 1));
+  const percent = new Intl.NumberFormat(tag, {
+    style: "percent",
+    maximumFractionDigits: 0,
+    signDisplay: "exceptZero",
+  });
 
   return (
     <>
@@ -51,6 +71,9 @@ export default async function DashboardPage() {
                   const last = pair[0];
                   const interval =
                     pair.length === 2 ? intervals(pair)[0] : undefined;
+                  const months = monthly(points.get(meter.id) ?? []);
+                  const trend = lastCompleteMonths(months);
+                  const yoy = yearOverYear(months);
                   const daysAgo = last
                     ? Math.floor((Date.now() - last.readAt.getTime()) / DAY_MS)
                     : null;
@@ -90,12 +113,32 @@ export default async function DashboardPage() {
                                 </dd>
                               </>
                             ) : null}
+                            {yoy ? (
+                              <>
+                                <dt className="text-muted">
+                                  {monthLabel(yoy)}
+                                </dt>
+                                <dd className="text-right tabular-nums">
+                                  {t("dashboard.vsLastYear", {
+                                    change: percent.format(yoy.change),
+                                  })}
+                                </dd>
+                              </>
+                            ) : null}
                           </dl>
                         ) : (
                           <p className="mt-2 text-sm text-muted">
                             {t("meter.noReadings")}
                           </p>
                         )}
+                        <Sparkline
+                          months={trend}
+                          label={t("dashboard.trend")}
+                          formatMonth={monthLabel}
+                          formatValue={(v) =>
+                            `${formatNumber(locale, v, 1)} ${meter.unit}`
+                          }
+                        />
                       </Link>
                     </li>
                   );

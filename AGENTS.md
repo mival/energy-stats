@@ -25,5 +25,6 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 - `cacheComponents` is off. Pages render on each request.
 - Change the schema in `src/server/db/schema.ts`, then run `npm run db:generate`. Do not write migration SQL by hand.
 - Keep consumption logic in `src/lib/consumption.ts` as pure functions with tests.
+- For HTML, CSS and client JavaScript, use Modern Web Guidance (`npx -y modern-web-guidance@latest search "<pattern>"`) before you write the code. Use native platform features (for example `<dialog>`, invoker commands, `:user-invalid`). Load a polyfill only when the browser does not have the feature (see `src/components/polyfills.tsx`).
 - Before you finish a change, run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
 - The repository is public. Do not add secrets, personal data or real meter data.

@@ -49,6 +49,9 @@ export default async function PlacePage({
       {error === "member" ? (
         <Notice kind="warning">{t("places.memberNotFound")}</Notice>
       ) : null}
+      {error === "lastMember" ? (
+        <Notice kind="warning">{t("places.lastMember")}</Notice>
+      ) : null}
       {error === "invalid" ? (
         <Notice kind="warning">{t("validation.invalid")}</Notice>
       ) : null}
@@ -103,7 +106,11 @@ export default async function PlacePage({
                 <form action={removeMember}>
                   <input type="hidden" name="placeId" value={place.id} />
                   <input type="hidden" name="userId" value={m.id} />
-                  <ConfirmButton message={t("common.confirmDelete")}>
+                  <ConfirmButton
+                    message={t("common.confirmDelete")}
+                    confirmLabel={t("common.delete")}
+                    cancelLabel={t("common.cancel")}
+                  >
                     {t("places.removeMember")}
                   </ConfirmButton>
                 </form>
@@ -133,9 +140,16 @@ export default async function PlacePage({
               <Button>{t("common.save")}</Button>
             </div>
           </form>
-          <form action={deletePlace} className="mt-6">
+        </Card>
+        <Card className="border-danger/40">
+          <h2 className="mb-3 font-medium text-danger">{t("places.danger")}</h2>
+          <form action={deletePlace}>
             <input type="hidden" name="placeId" value={place.id} />
-            <ConfirmButton message={t("common.confirmDelete")}>
+            <ConfirmButton
+              message={t("common.confirmDelete")}
+              confirmLabel={t("common.delete")}
+              cancelLabel={t("common.cancel")}
+            >
               {t("places.deletePlace")}
             </ConfirmButton>
           </form>

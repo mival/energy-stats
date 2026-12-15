@@ -88,6 +88,12 @@ export async function removeMember(formData: FormData) {
   const user = await requireUser();
   const place = await placeForUser(user, parseId(formData.get("placeId")));
   const userId = parseId(formData.get("userId"));
+  const [{ count }] = await db()
+    .select({ count: sql<number>`count(*)::int` })
+    .from(placeMembers)
+    .where(eq(placeMembers.placeId, place.id));
+  // Without a member, nobody can open the place again.
+  if (count <= 1) redirect(`/places/${place.id}?error=lastMember`);
   await db()
     .delete(placeMembers)
     .where(

@@ -20,6 +20,8 @@ export type FormMeter = {
   unit: string;
   decimals: number;
   lastValue: number | null;
+  /** Time of the last reading in ms, for the live difference. */
+  lastAt: number | null;
   lastText: string | null;
 };
 
@@ -36,6 +38,9 @@ export type FormLabels = Record<
   | "oldFinal"
   | "newStart"
   | "force"
+  | "since"
+  | "lower"
+  | "addNote"
   | "save",
   string
 >;
@@ -48,12 +53,14 @@ export function ReadingsForm({
   labels,
   defaultReadAt,
   serverOcr,
+  locale,
 }: {
   placeId: number;
   meters: FormMeter[];
   labels: FormLabels;
   defaultReadAt: string;
   serverOcr: boolean;
+  locale: string;
 }) {
   const [state, formAction, pending] = useActionState(saveReadings, initial);
   const formRef = useRef<HTMLFormElement>(null);
@@ -101,6 +108,7 @@ export function ReadingsForm({
             labels={labels}
             warning={warnings[meter.id]}
             serverOcr={serverOcr}
+            locale={locale}
           />
         ))}
       </div>
@@ -122,11 +130,13 @@ function MeterInput({
   labels,
   warning,
   serverOcr,
+  locale,
 }: {
   meter: FormMeter;
   labels: FormLabels;
   warning?: string;
   serverOcr: boolean;
+  locale: string;
 }) {
   const valueRef = useRef<HTMLInputElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
@@ -135,6 +145,9 @@ function MeterInput({
   const [preview, setPreview] = useState<string | null>(null);
   const [replacement, setReplacement] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [showNote, setShowNote] = useState(false);
+  const delta = liveDelta(meter, typed, replacement, locale, labels);
 
   async function onPhoto(event: React.ChangeEvent<HTMLInputElement>) {
     const original = event.target.files?.[0];
@@ -174,6 +187,7 @@ function MeterInput({
       }
       if (result && result.value !== null && valueRef.current) {
         valueRef.current.value = String(result.value);
+        setTyped(String(result.value));
         setSource(where === "device" ? "photo_device" : "photo_server");
         setStatus(
           where === "device" ? labels.readOnDevice : labels.readOnServer,
@@ -215,15 +229,26 @@ function MeterInput({
             name={`value_${meter.id}`}
             inputMode="decimal"
             autoComplete="off"
+            pattern="[0-9 ]*[.,]?[0-9]*"
             className="text-lg tabular-nums"
+            onChange={(e) => setTyped(e.target.value)}
+            aria-describedby={delta ? `delta-${meter.id}` : undefined}
           />
         </Field>
+        {delta ? (
+          <p
+            id={`delta-${meter.id}`}
+            className={`-mt-2 text-sm ${delta.problem ? "text-danger" : "text-muted"}`}
+          >
+            {delta.text}
+          </p>
+        ) : null}
         <div className="flex flex-wrap items-center gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-sm hover:bg-background">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-accent px-4 py-2 font-medium text-accent hover:bg-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
-              className="h-4 w-4"
+              className="h-5 w-5"
               fill="none"
               stroke="currentColor"
               strokeWidth={2}
@@ -269,10 +294,50 @@ function MeterInput({
           />
         ) : null}
         {warning ? <p className="text-sm text-danger">{warning}</p> : null}
-        <Field label={labels.note}>
-          <Input name={`note_${meter.id}`} />
-        </Field>
+        {showNote ? (
+          <Field label={labels.note}>
+            <Input name={`note_${meter.id}`} autoFocus />
+          </Field>
+        ) : (
+          <button
+            type="button"
+            className="self-start text-sm text-accent hover:underline cursor-pointer"
+            onClick={() => setShowNote(true)}
+          >
+            {labels.addNote}
+          </button>
+        )}
       </div>
     </fieldset>
   );
+}
+
+/** The difference to the last reading while the user types. Null when there is nothing to show. */
+function liveDelta(
+  meter: FormMeter,
+  typed: string,
+  replacement: boolean,
+  locale: string,
+  labels: FormLabels,
+): { text: string; problem: boolean } | null {
+  if (replacement || meter.lastValue === null || meter.lastAt === null)
+    return null;
+  const value = Number(typed.replace(/\s/g, "").replace(",", "."));
+  if (!typed.trim() || !Number.isFinite(value)) return null;
+  const diff = value - meter.lastValue;
+  if (diff < 0) return { text: labels.lower, problem: true };
+  const days = Math.max(
+    0,
+    Math.round((Date.now() - meter.lastAt) / 86_400_000),
+  );
+  const text = labels.since
+    .replace(
+      "{value}",
+      new Intl.NumberFormat(locale, {
+        maximumFractionDigits: meter.decimals,
+      }).format(diff),
+    )
+    .replace("{unit}", meter.unit)
+    .replace("{days}", String(days));
+  return { text, problem: false };
 }

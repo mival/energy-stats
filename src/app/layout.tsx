@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { Polyfills } from "@/components/polyfills";
 import { getLocale } from "@/i18n/server";
 import "./globals.css";
 
@@ -19,7 +20,10 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const locale = await getLocale();
   return (
     <html lang={locale} className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <Polyfills />
+        {children}
+      </body>
     </html>
   );
 }

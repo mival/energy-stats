@@ -32,14 +32,19 @@ export function translator(locale: Locale): Translate {
   };
 }
 
+/** The BCP 47 tag for Intl formatters. */
+export function intlLocale(locale: Locale) {
+  return locale === "cs" ? "cs-CZ" : "en-GB";
+}
+
 export function formatNumber(locale: Locale, value: number, maxDecimals = 3) {
-  return new Intl.NumberFormat(locale === "cs" ? "cs-CZ" : "en-GB", {
+  return new Intl.NumberFormat(intlLocale(locale), {
     maximumFractionDigits: maxDecimals,
   }).format(value);
 }
 
 export function formatDate(locale: Locale, date: Date) {
-  return new Intl.DateTimeFormat(locale === "cs" ? "cs-CZ" : "en-GB", {
+  return new Intl.DateTimeFormat(intlLocale(locale), {
     dateStyle: "medium",
     timeZone: process.env.TZ || "Europe/Prague",
   }).format(date);

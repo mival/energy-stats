@@ -94,3 +94,37 @@ export async function readingPointsOfMeter(
     .where(eq(readings.meterId, meterId))
     .orderBy(asc(readings.readAt));
 }
+
+/** The reading points of several meters, by meter id, oldest first. */
+export async function readingPointsOfMeters(
+  meterIds: number[],
+): Promise<Map<number, ReadingPoint[]>> {
+  const result = new Map<number, ReadingPoint[]>();
+  if (meterIds.length === 0) return result;
+  const rows = await db()
+    .select({
+      meterId: readings.meterId,
+      readAt: readings.readAt,
+      value: readings.value,
+      type: readings.type,
+      oldMeterFinalValue: readings.oldMeterFinalValue,
+    })
+    .from(readings)
+    .where(inArray(readings.meterId, meterIds))
+    .orderBy(asc(readings.readAt));
+  for (const { meterId, ...point } of rows) {
+    const list = result.get(meterId) ?? [];
+    list.push(point);
+    result.set(meterId, list);
+  }
+  return result;
+}
+
+export async function readingHasPhoto(readingId: number) {
+  const rows = await db()
+    .select({ id: readingPhotos.readingId })
+    .from(readingPhotos)
+    .where(eq(readingPhotos.readingId, readingId))
+    .limit(1);
+  return rows.length > 0;
+}

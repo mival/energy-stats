@@ -85,7 +85,7 @@ export function Card({
   return (
     <section
       className={cx(
-        "rounded-lg border border-border bg-surface p-4",
+        "min-w-0 rounded-lg border border-border bg-surface p-4",
         className,
       )}
     >
@@ -127,5 +127,30 @@ export function Notice({
     >
       {children}
     </p>
+  );
+}
+
+/**
+ * A box that scrolls a wide table. It is a named region and takes focus,
+ * so a keyboard user can scroll it too.
+ */
+export function TableScroll({
+  label,
+  className,
+  children,
+}: {
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      className={cx("table-scroll", className)}
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: a scroll container must take focus
+      tabIndex={0}
+      aria-label={label}
+    >
+      {children}
+    </section>
   );
 }

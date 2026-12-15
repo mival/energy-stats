@@ -125,22 +125,84 @@ export function monthly(points: ReadingPoint[]): MonthConsumption[] {
   return result;
 }
 
+/** The last `count` complete months, oldest first. */
+export function lastCompleteMonths(
+  months: MonthConsumption[],
+  count = 12,
+): MonthConsumption[] {
+  return months.filter((m) => m.complete).slice(-count);
+}
+
+export type YearChange = {
+  year: number;
+  month: number;
+  current: number;
+  previous: number;
+  /** Relative change: 0.1 = 10 % more than the same month last year. */
+  change: number;
+};
+
+/** Compares the last complete month with the same month one year before. */
+export function yearOverYear(months: MonthConsumption[]): YearChange | null {
+  const complete = months.filter((m) => m.complete);
+  const last = complete.at(-1);
+  if (!last) return null;
+  const before = complete.find(
+    (m) => m.year === last.year - 1 && m.month === last.month,
+  );
+  if (!before || before.consumption <= 0) return null;
+  return {
+    year: last.year,
+    month: last.month,
+    current: last.consumption,
+    previous: before.consumption,
+    change: last.consumption / before.consumption - 1,
+  };
+}
+
+export type ValueProblem =
+  "lower_than_previous" | "higher_than_next" | "much_higher_than_usual";
+
+/** How many times the usual daily consumption a new interval can have before a warning. */
+const UNUSUAL_FACTOR = 4;
+
+function median(values: number[]) {
+  const sorted = [...values].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+}
+
 /** Problems with a new value, compared with the readings next to it in time. */
 export function checkNewValue(
   points: ReadingPoint[],
   candidate: ReadingPoint,
-): "lower_than_previous" | "higher_than_next" | null {
+): ValueProblem | null {
   const sorted = sortByDate(points);
   const t = candidate.readAt.getTime();
-  const prev = [...sorted].reverse().find((p) => p.readAt.getTime() < t);
+  const before = sorted.filter((p) => p.readAt.getTime() < t);
+  const prev = before.at(-1);
   const next = sorted.find((p) => p.readAt.getTime() > t);
-  const startValue =
+  const endValue =
     candidate.type === "replacement"
       ? (candidate.oldMeterFinalValue ?? candidate.value)
       : candidate.value;
-  if (prev && startValue < prev.value) return "lower_than_previous";
+  if (prev && endValue < prev.value) return "lower_than_previous";
   if (next && next.type !== "replacement" && next.value < candidate.value) {
     return "higher_than_next";
+  }
+  if (prev) {
+    // Compare the daily consumption with the median of the last 12 intervals.
+    const rates = intervals(before)
+      .slice(-12)
+      .filter((i) => i.days >= 1)
+      .map((i) => i.perDay);
+    const days = (t - prev.readAt.getTime()) / DAY_MS;
+    if (rates.length >= 3 && days > 0) {
+      const usual = median(rates);
+      const rate = (endValue - prev.value) / days;
+      if (usual > 0 && rate > usual * UNUSUAL_FACTOR)
+        return "much_higher_than_usual";
+    }
   }
   return null;
 }

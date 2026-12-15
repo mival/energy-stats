@@ -68,7 +68,11 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
                 {u.id !== admin.id ? (
                   <form action={deleteUser}>
                     <input type="hidden" name="userId" value={u.id} />
-                    <ConfirmButton message={t("common.confirmDelete")}>
+                    <ConfirmButton
+                      message={t("common.confirmDelete")}
+                      confirmLabel={t("common.delete")}
+                      cancelLabel={t("common.cancel")}
+                    >
                       {t("common.delete")}
                     </ConfirmButton>
                   </form>
@@ -84,7 +88,7 @@ export default async function UsersPage({ searchParams }: PageProps<"/users">) {
           <Field label={t("login.email")}>
             <Input name="email" type="email" required autoComplete="off" />
           </Field>
-          <Field label={t("common.name")}>
+          <Field label={t("common.personName")}>
             <Input name="name" required />
           </Field>
           <Field label={t("users.password")}>

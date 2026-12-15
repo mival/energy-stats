@@ -65,3 +65,93 @@ body {
   color: var(--foreground);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
+
+/* Modern Web Guidance: form-factor-adaptation. Touch targets are 44px on a coarse pointer. */
+:root {
+  --target-size: 24px;
+}
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
+}
+:where(
+  button,
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="hidden"]),
+  nav a,
+  label:has(input[type="checkbox"], input[type="radio"])
+) {
+  min-block-size: var(--target-size);
+}
+:where(nav a, label:has(input[type="checkbox"], input[type="radio"])) {
+  display: inline-flex;
+  align-items: center;
+}
+body {
+  overflow-wrap: break-word;
+}
+:where(h1, h2, h3) {
+  text-wrap: balance;
+}
+:where(p, li) {
+  text-wrap: pretty;
+}
+img {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+
+/* Modern Web Guidance: navbar. The current page has an underline, not only a color. */
+nav a[aria-current="page"] {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* Modern Web Guidance: validate-input-after-interaction. Errors show only after the user edits. */
+:is(input, select, textarea):user-invalid {
+  border-color: var(--danger);
+}
+
+/* Modern Web Guidance: dialog. The page behind a modal does not scroll. */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgb(0 0 0 / 0.45);
+}
+
+/* Modern Web Guidance: responsive-table. The table scrolls in its box, row headers stay visible. */
+.table-scroll {
+  overflow: auto;
+  max-inline-size: 100%;
+}
+.table-scroll:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.table-scroll table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.table-scroll :is(th, td) {
+  border-block-end: 1px solid var(--border);
+}
+.table-scroll tbody tr:last-child > * {
+  border-block-end: 0;
+}
+.table-scroll tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface);
+}
+
+@media (forced-colors: active) {
+  nav a[aria-current="page"] {
+    color: LinkText;
+  }
+}

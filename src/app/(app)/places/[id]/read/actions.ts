@@ -1,11 +1,12 @@
 "use server";
 
-import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
 import { checkNewValue, type ReadingPoint } from "@/lib/consumption";
+import { parseTypedNumber } from "@/lib/numbers";
+import { problemMessage } from "@/lib/problem-messages";
 import { requireUser } from "@/server/auth/session";
-import { meterForUser, parseId, placeForUser } from "@/server/data/access";
+import { parseId, placeForUser } from "@/server/data/access";
 import { metersOfPlaces, readingPointsOfMeter } from "@/server/data/queries";
 import { db } from "@/server/db/client";
 import { readingPhotos, readingSource, readings } from "@/server/db/schema";
@@ -20,16 +21,6 @@ export type SaveState = {
 const MAX_PHOTO_BYTES = 6 * 1024 * 1024;
 // Only raster formats. An SVG file can contain a script.
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
-
-function parseNumber(value: FormDataEntryValue | null): number | null {
-  const text = String(value ?? "")
-    .trim()
-    .replace(/\s/g, "")
-    .replace(",", ".");
-  if (!text) return null;
-  const n = Number(text);
-  return Number.isFinite(n) ? n : Number.NaN;
-}
 
 export async function saveReadings(
   _prev: SaveState,
@@ -55,11 +46,11 @@ export async function saveReadings(
   const warnings: Record<number, string> = {};
 
   for (const meter of meters) {
-    const value = parseNumber(formData.get(`value_${meter.id}`));
+    const value = parseTypedNumber(formData.get(`value_${meter.id}`));
     if (value === null) continue;
     const replacement = formData.get(`replacement_${meter.id}`) === "on";
     const oldFinal = replacement
-      ? parseNumber(formData.get(`oldFinal_${meter.id}`))
+      ? parseTypedNumber(formData.get(`oldFinal_${meter.id}`))
       : null;
     if (
       Number.isNaN(value) ||
@@ -82,9 +73,7 @@ export async function saveReadings(
     }
     const problem = checkNewValue(existing, point);
     if (problem && !force) {
-      warnings[meter.id] = t(
-        problem === "lower_than_previous" ? "reading.lower" : "reading.higher",
-      );
+      warnings[meter.id] = t(problemMessage[problem]);
     }
     const sourceRaw = String(formData.get(`source_${meter.id}`) ?? "manual");
     const source = (readingSource.enumValues as readonly string[]).includes(
@@ -140,18 +129,4 @@ export async function saveReadings(
   });
   revalidatePath("/", "layout");
   return { status: "saved", message: t("reading.saved", { n: rows.length }) };
-}
-
-export async function deleteReading(formData: FormData) {
-  const user = await requireUser();
-  const readingId = parseId(formData.get("readingId"));
-  const [row] = await db()
-    .select({ meterId: readings.meterId })
-    .from(readings)
-    .where(eq(readings.id, readingId))
-    .limit(1);
-  if (!row) return;
-  await meterForUser(user, row.meterId);
-  await db().delete(readings).where(eq(readings.id, readingId));
-  revalidatePath("/", "layout");
 }

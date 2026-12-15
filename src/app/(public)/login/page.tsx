@@ -13,7 +13,11 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <h1 className="text-center text-3xl font-semibold">{t("appName")}</h1>
       <Card>
         <h2 className="mb-4 text-lg font-medium">{t("login.title")}</h2>
-        {error ? <Notice kind="warning">{t("login.error")}</Notice> : null}
+        {error ? (
+          <Notice kind="warning">
+            {t(error === "limit" ? "login.tooMany" : "login.error")}
+          </Notice>
+        ) : null}
         <form action={login} className="flex flex-col gap-3">
           <Field label={t("login.email")}>
             <Input name="email" type="email" autoComplete="username" required />

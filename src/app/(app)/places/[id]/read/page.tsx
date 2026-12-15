@@ -1,25 +1,13 @@
 import Link from "next/link";
 import { PageTitle } from "@/components/ui";
-import { formatDate, formatNumber } from "@/i18n";
+import { formatDate, formatNumber, intlLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
+import { toLocalInput } from "@/lib/dates";
 import { requireUser } from "@/server/auth/session";
 import { parseId, placeForUser } from "@/server/data/access";
 import { latestReadings, metersOfPlaces } from "@/server/data/queries";
 import { serverOcrEnabled } from "@/server/ocr/claude";
 import { type FormMeter, ReadingsForm } from "./readings-form";
-
-/** The current time as a value for <input type="datetime-local"> in the server time zone. */
-function localNow() {
-  const parts = new Intl.DateTimeFormat("sv-SE", {
-    timeZone: process.env.TZ || "Europe/Prague",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date());
-  return parts.replace(" ", "T");
-}
 
 export default async function ReadPage({
   params,
@@ -40,6 +28,7 @@ export default async function ReadPage({
       unit: m.unit,
       decimals: m.decimals,
       lastValue: last ? last.value : null,
+      lastAt: last ? last.readAt.getTime() : null,
       lastText: last
         ? t("reading.last", {
             value: `${formatNumber(locale, last.value)} ${m.unit}`,
@@ -64,8 +53,9 @@ export default async function ReadPage({
         <ReadingsForm
           placeId={place.id}
           meters={formMeters}
-          defaultReadAt={localNow()}
+          defaultReadAt={toLocalInput(new Date())}
           serverOcr={serverOcrEnabled()}
+          locale={intlLocale(locale)}
           labels={{
             readAt: t("reading.readAt"),
             value: t("meter.value"),
@@ -79,6 +69,9 @@ export default async function ReadPage({
             oldFinal: t("reading.oldFinal"),
             newStart: t("reading.newStart"),
             force: t("reading.force"),
+            since: t("reading.since"),
+            lower: t("reading.lower"),
+            addNote: t("reading.addNote"),
             save: t("common.save"),
           }}
         />

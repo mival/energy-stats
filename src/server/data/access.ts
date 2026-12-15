@@ -3,7 +3,7 @@ import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db/client";
-import { meters, placeMembers, places } from "../db/schema";
+import { meters, placeMembers, places, readings } from "../db/schema";
 
 /** Returns the place when the user is a member. Otherwise shows 404. */
 export async function placeForUser(user: CurrentUser, placeId: number) {
@@ -27,6 +27,19 @@ export async function meterForUser(user: CurrentUser, meterId: number) {
     .limit(1);
   if (!rows[0]) notFound();
   return rows[0].meter;
+}
+
+/** Returns the reading when the user is a member of the place of its meter. Otherwise shows 404. */
+export async function readingForUser(user: CurrentUser, readingId: number) {
+  const rows = await db()
+    .select({ reading: readings, meter: meters })
+    .from(readings)
+    .innerJoin(meters, eq(meters.id, readings.meterId))
+    .innerJoin(placeMembers, eq(placeMembers.placeId, meters.placeId))
+    .where(and(eq(readings.id, readingId), eq(placeMembers.userId, user.id)))
+    .limit(1);
+  if (!rows[0]) notFound();
+  return rows[0];
 }
 
 export function parseId(value: unknown): number {

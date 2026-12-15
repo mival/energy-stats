@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   checkNewValue,
   intervals,
+  lastCompleteMonths,
   monthly,
   type ReadingPoint,
+  yearOverYear,
 } from "./consumption";
 
 const r = (
@@ -84,5 +86,69 @@ describe("checkNewValue", () => {
       oldMeterFinalValue: 350,
     });
     expect(checkNewValue(points, candidate)).toBeNull();
+  });
+
+  it("finds a value much higher than usual", () => {
+    const history = [
+      r("2026-01-01", 0),
+      r("2026-01-11", 100),
+      r("2026-01-21", 200),
+      r("2026-01-31", 300),
+    ];
+    // Usual: 10 units each day. 9 days with 1000 units is about 100 each day.
+    expect(checkNewValue(history, r("2026-02-09", 1300))).toBe(
+      "much_higher_than_usual",
+    );
+    expect(checkNewValue(history, r("2026-02-09", 420))).toBeNull();
+  });
+
+  it("does not compare with the usual value when the history is short", () => {
+    const history = [r("2026-01-01", 0), r("2026-01-11", 100)];
+    expect(checkNewValue(history, r("2026-01-12", 5000))).toBeNull();
+  });
+});
+
+describe("yearOverYear", () => {
+  const m = (
+    year: number,
+    month: number,
+    consumption: number,
+    complete = true,
+  ) => ({
+    year,
+    month,
+    consumption,
+    complete,
+  });
+
+  it("compares the last complete month with the same month a year before", () => {
+    const result = yearOverYear([
+      m(2025, 10, 100),
+      m(2026, 9, 80),
+      m(2026, 10, 110),
+      m(2026, 11, 5, false),
+    ]);
+    expect(result).toMatchObject({
+      year: 2026,
+      month: 10,
+      current: 110,
+      previous: 100,
+    });
+    expect(result?.change).toBeCloseTo(0.1);
+  });
+
+  it("returns null without the month of last year", () => {
+    expect(yearOverYear([m(2026, 9, 80), m(2026, 10, 110)])).toBeNull();
+  });
+
+  it("keeps only complete months for the trend", () => {
+    const months = [
+      m(2026, 1, 1, false),
+      ...Array.from({ length: 13 }, (_, i) =>
+        m(2025 + Math.floor(i / 12), i % 12, i),
+      ),
+    ];
+    expect(lastCompleteMonths(months)).toHaveLength(12);
+    expect(lastCompleteMonths(months)[0].consumption).toBe(1);
   });
 });
