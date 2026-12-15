@@ -1,0 +1,156 @@
+"use server";
+
+import { and, eq, sql } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import { requireUser } from "@/server/auth/session";
+import { meterForUser, parseId, placeForUser } from "@/server/data/access";
+import { db } from "@/server/db/client";
+import {
+  meterKind,
+  meters,
+  placeMembers,
+  places,
+  users,
+} from "@/server/db/schema";
+
+const optionalText = z
+  .string()
+  .trim()
+  .max(500)
+  .transform((v) => v || null);
+
+const placeSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  address: optionalText,
+});
+
+function fields(formData: FormData, names: string[]) {
+  return Object.fromEntries(
+    names.map((n) => [n, String(formData.get(n) ?? "")]),
+  );
+}
+
+export async function createPlace(formData: FormData) {
+  const user = await requireUser();
+  const data = placeSchema.safeParse(fields(formData, ["name", "address"]));
+  if (!data.success) redirect("/places?error=invalid");
+  const id = await db().transaction(async (tx) => {
+    const [place] = await tx
+      .insert(places)
+      .values(data.data)
+      .returning({ id: places.id });
+    await tx
+      .insert(placeMembers)
+      .values({ placeId: place.id, userId: user.id });
+    return place.id;
+  });
+  redirect(`/places/${id}`);
+}
+
+export async function updatePlace(formData: FormData) {
+  const user = await requireUser();
+  const place = await placeForUser(user, parseId(formData.get("placeId")));
+  const data = placeSchema.safeParse(fields(formData, ["name", "address"]));
+  if (!data.success) redirect(`/places/${place.id}?error=invalid`);
+  await db().update(places).set(data.data).where(eq(places.id, place.id));
+  revalidatePath("/", "layout");
+  redirect(`/places/${place.id}?saved=1`);
+}
+
+export async function deletePlace(formData: FormData) {
+  const user = await requireUser();
+  const place = await placeForUser(user, parseId(formData.get("placeId")));
+  await db().delete(places).where(eq(places.id, place.id));
+  revalidatePath("/", "layout");
+  redirect("/places");
+}
+
+export async function addMember(formData: FormData) {
+  const user = await requireUser();
+  const place = await placeForUser(user, parseId(formData.get("placeId")));
+  const email = String(formData.get("email") ?? "").trim();
+  const [member] = await db()
+    .select({ id: users.id })
+    .from(users)
+    .where(sql`lower(${users.email}) = lower(${email})`)
+    .limit(1);
+  if (!member) redirect(`/places/${place.id}?error=member`);
+  await db()
+    .insert(placeMembers)
+    .values({ placeId: place.id, userId: member.id })
+    .onConflictDoNothing();
+  redirect(`/places/${place.id}?saved=1`);
+}
+
+export async function removeMember(formData: FormData) {
+  const user = await requireUser();
+  const place = await placeForUser(user, parseId(formData.get("placeId")));
+  const userId = parseId(formData.get("userId"));
+  await db()
+    .delete(placeMembers)
+    .where(
+      and(eq(placeMembers.placeId, place.id), eq(placeMembers.userId, userId)),
+    );
+  redirect(userId === user.id ? "/places" : `/places/${place.id}?saved=1`);
+}
+
+const meterSchema = z.object({
+  name: z.string().trim().min(1).max(200),
+  kind: z.enum(meterKind.enumValues),
+  unit: z.string().trim().min(1).max(20),
+  serialNumber: optionalText,
+  decimals: z.coerce.number().int().min(0).max(4),
+  hassEntityId: optionalText,
+  position: z.coerce.number().int().min(0).max(1000),
+  active: z.boolean(),
+});
+
+function meterFields(formData: FormData) {
+  return {
+    ...fields(formData, [
+      "name",
+      "kind",
+      "unit",
+      "serialNumber",
+      "decimals",
+      "hassEntityId",
+    ]),
+    position: String(formData.get("position") || "0"),
+    active: formData.get("active") === "on",
+  };
+}
+
+export async function createMeter(formData: FormData) {
+  const user = await requireUser();
+  const place = await placeForUser(user, parseId(formData.get("placeId")));
+  const data = meterSchema.safeParse({
+    ...meterFields(formData),
+    active: true,
+  });
+  if (!data.success) redirect(`/places/${place.id}?error=invalid`);
+  await db()
+    .insert(meters)
+    .values({ ...data.data, placeId: place.id });
+  revalidatePath("/", "layout");
+  redirect(`/places/${place.id}?saved=1`);
+}
+
+export async function updateMeter(formData: FormData) {
+  const user = await requireUser();
+  const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  const data = meterSchema.safeParse(meterFields(formData));
+  if (!data.success) redirect(`/meters/${meter.id}?error=invalid`);
+  await db().update(meters).set(data.data).where(eq(meters.id, meter.id));
+  revalidatePath("/", "layout");
+  redirect(`/meters/${meter.id}?saved=1`);
+}
+
+export async function deleteMeter(formData: FormData) {
+  const user = await requireUser();
+  const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  await db().delete(meters).where(eq(meters.id, meter.id));
+  revalidatePath("/", "layout");
+  redirect(`/places/${meter.placeId}`);
+}

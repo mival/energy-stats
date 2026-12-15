@@ -1,0 +1,146 @@
+import Link from "next/link";
+import { ConfirmButton } from "@/components/confirm-button";
+import { MeterForm } from "@/components/meter-form";
+import {
+  Button,
+  ButtonLink,
+  Card,
+  Field,
+  Input,
+  Notice,
+  PageTitle,
+} from "@/components/ui";
+import { getT } from "@/i18n/server";
+import { requireUser } from "@/server/auth/session";
+import { parseId, placeForUser } from "@/server/data/access";
+import { membersOfPlace, metersOfPlaces } from "@/server/data/queries";
+import {
+  addMember,
+  createMeter,
+  deletePlace,
+  removeMember,
+  updatePlace,
+} from "../actions";
+
+export default async function PlacePage({
+  params,
+  searchParams,
+}: PageProps<"/places/[id]">) {
+  const user = await requireUser();
+  const { t } = await getT();
+  const place = await placeForUser(user, parseId((await params).id));
+  const { error, saved } = await searchParams;
+  const [members, meters] = await Promise.all([
+    membersOfPlace(place.id),
+    metersOfPlaces([place.id]),
+  ]);
+  return (
+    <>
+      <PageTitle
+        actions={
+          <ButtonLink href={`/places/${place.id}/read`}>
+            {t("dashboard.enterReadings")}
+          </ButtonLink>
+        }
+      >
+        {place.name}
+      </PageTitle>
+      {saved ? <Notice>{t("common.saved")}</Notice> : null}
+      {error === "member" ? (
+        <Notice kind="warning">{t("places.memberNotFound")}</Notice>
+      ) : null}
+      {error === "invalid" ? (
+        <Notice kind="warning">{t("validation.invalid")}</Notice>
+      ) : null}
+
+      <div className="grid gap-6">
+        <Card>
+          <h2 className="mb-3 font-medium">{t("places.meters")}</h2>
+          {meters.length === 0 ? (
+            <p className="text-muted">{t("common.none")}</p>
+          ) : null}
+          <ul className="mb-4 divide-y divide-border">
+            {meters.map((m) => (
+              <li key={m.id} className="flex items-center gap-2 py-2">
+                <Link
+                  href={`/meters/${m.id}`}
+                  className="font-medium hover:text-accent"
+                >
+                  {m.name}
+                </Link>
+                <span className="text-sm text-muted">
+                  {t(`kind.${m.kind}`)} · {m.unit}
+                  {m.active ? "" : ` · ${t("meter.active")}: ${t("common.no")}`}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <details>
+            <summary className="cursor-pointer text-sm text-accent">
+              {t("places.newMeter")}
+            </summary>
+            <div className="mt-3">
+              <MeterForm
+                t={t}
+                action={createMeter}
+                hidden={{ placeId: place.id }}
+              />
+            </div>
+          </details>
+        </Card>
+
+        <Card>
+          <h2 className="mb-3 font-medium">{t("places.members")}</h2>
+          <ul className="mb-4 divide-y divide-border">
+            {members.map((m) => (
+              <li
+                key={m.id}
+                className="flex items-center justify-between gap-2 py-2"
+              >
+                <span>
+                  {m.name} <span className="text-sm text-muted">{m.email}</span>
+                </span>
+                <form action={removeMember}>
+                  <input type="hidden" name="placeId" value={place.id} />
+                  <input type="hidden" name="userId" value={m.id} />
+                  <ConfirmButton message={t("common.confirmDelete")}>
+                    {t("places.removeMember")}
+                  </ConfirmButton>
+                </form>
+              </li>
+            ))}
+          </ul>
+          <form action={addMember} className="flex flex-wrap items-end gap-2">
+            <input type="hidden" name="placeId" value={place.id} />
+            <Field label={t("places.addMember")} className="flex-1">
+              <Input name="email" type="email" required />
+            </Field>
+            <Button variant="secondary">{t("common.add")}</Button>
+          </form>
+        </Card>
+
+        <Card>
+          <h2 className="mb-3 font-medium">{t("common.edit")}</h2>
+          <form action={updatePlace} className="grid gap-3 sm:grid-cols-2">
+            <input type="hidden" name="placeId" value={place.id} />
+            <Field label={t("common.name")}>
+              <Input name="name" required defaultValue={place.name} />
+            </Field>
+            <Field label={t("places.address")}>
+              <Input name="address" defaultValue={place.address ?? ""} />
+            </Field>
+            <div>
+              <Button>{t("common.save")}</Button>
+            </div>
+          </form>
+          <form action={deletePlace} className="mt-6">
+            <input type="hidden" name="placeId" value={place.id} />
+            <ConfirmButton message={t("common.confirmDelete")}>
+              {t("places.deletePlace")}
+            </ConfirmButton>
+          </form>
+        </Card>
+      </div>
+    </>
+  );
+}

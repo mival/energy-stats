@@ -1,0 +1,38 @@
+# Example for self-hosting: the app and PostgreSQL.
+# 1. Copy .env.example to .env and set the values (see README).
+# 2. docker compose up -d
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: energy
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-energy}
+      POSTGRES_DB: energy
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U energy"]
+      interval: 5s
+      retries: 10
+
+  app:
+    image: ghcr.io/mival/energy-stats:latest
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://energy:${POSTGRES_PASSWORD:-energy}@db:5432/energy
+      APP_PUBLIC_URL: ${APP_PUBLIC_URL:-http://localhost:3000}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OCR_MODEL: ${OCR_MODEL:-claude-opus-5-5}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+volumes:
+  db-data:

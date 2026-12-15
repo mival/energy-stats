@@ -1,0 +1,97 @@
+# energy-stats
+
+A small web app to record meter readings of electricity, gas and water, and to see the consumption.
+The user interface is in Czech (default) and English.
+
+- Record readings for all meters of a place on one screen. The screen works well on a phone.
+- Read the value from a photo of the meter (OCR):
+  1. On the device with the Chrome built-in AI (Prompt API), when the model is on the device.
+  2. On the server with a Claude vision model, when `ANTHROPIC_API_KEY` is set.
+  3. Otherwise, type the value. The app keeps the photo with the reading.
+- Consumption between readings, the daily average, and monthly values with a comparison of years.
+  The app calculates the monthly values with linear interpolation between readings.
+- Meter replacement: record the final value of the old meter and the first value of the new meter.
+- Places with more than one member (a household), CSV import and export.
+- Login with email and password. There is no public registration. An admin creates the users.
+
+Planned: a comparison with Home Assistant energy statistics.
+
+## Stack
+
+Next.js 16 (App Router, Server Actions), React 19, TypeScript, Tailwind CSS 4, PostgreSQL with Drizzle ORM, zod, Biome, Vitest.
+For local work without Docker, the app can use [PGlite](https://pglite.dev) (an embedded Postgres in a folder).
+
+## Local start
+
+You need Node.js 24.
+
+```sh
+cp .env.example .env     # set ADMIN_EMAIL and ADMIN_PASSWORD
+npm ci
+npm run db:migrate       # creates the tables and the first admin user
+npm run db:seed          # optional: a demo place with two years of readings
+npm run dev              # http://localhost:3000
+```
+
+The default `DATABASE_URL=pglite:./.data/pglite` keeps the database in the `.data` folder.
+To use PostgreSQL, set `DATABASE_URL=postgres://user:password@host:5432/db`.
+
+## Environment variables
+
+| Variable | Required | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | yes | `postgres://…` or `pglite:<folder>` |
+| `APP_PUBLIC_URL` | in production | Public URL without a slash at the end. With `https://`, the session cookie gets the `Secure` flag and the `__Host-` prefix. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | first start | The migration creates this admin user when the database has no users. |
+| `ANTHROPIC_API_KEY` | no | Turns on the OCR on the server. |
+| `OCR_MODEL` | no | Claude model for the OCR. Default: `claude-opus-5-5`. A cheaper option is `claude-haiku-5-5`. |
+| `SESSION_TTL_DAYS` | no | Session length in days. Default: 60. |
+| `TZ` | no | Time zone for the monthly values. The Docker image uses `Europe/Prague`. |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run build` | Production build (`output: standalone`) |
+| `npm run lint` / `npm run format` | Biome check / fix |
+| `npm run typecheck` | TypeScript check |
+| `npm test` | Unit tests (Vitest) |
+| `npm run db:generate` | Make a migration from changes in `src/server/db/schema.ts` |
+| `npm run db:migrate` | Run the migrations |
+| `npm run db:seed` | Add demo data |
+
+## Deployment with Docker
+
+The `Dockerfile` makes a small image. At start, the container runs the migrations and then the server on port 3000.
+Health check: `GET /healthz`.
+
+GitHub Actions builds the image `ghcr.io/<owner>/energy-stats` on each push to `main`.
+
+With Docker Compose (the app and PostgreSQL):
+
+```sh
+cp .env.example .env     # set APP_PUBLIC_URL, ADMIN_*, POSTGRES_PASSWORD
+docker compose up -d
+```
+
+With [Dokploy](https://dokploy.com):
+
+1. Create a PostgreSQL service and copy its internal connection URL.
+2. Create an application from the Docker image `ghcr.io/<owner>/energy-stats:latest` (or from this repository with the Dockerfile).
+3. Set the environment variables. Set the domain and HTTPS.
+4. Optional: call the Dokploy deploy webhook after the image build is complete.
+
+## Photo OCR
+
+The client makes each photo smaller (longest side 1600 px, JPEG) before the upload.
+The database stores the photos (table `reading_photos`), so a database backup includes them.
+
+The Chrome Prompt API with image input is available only in some Chrome versions and on some hardware.
+The app uses it only when the model is on the device already (`availability() === "available"`). It does not start the model download.
+
+The server OCR sends the photo to the Anthropic API. Do not set `ANTHROPIC_API_KEY` if you do not want this.
+
+## License
+
+[MIT](LICENSE)

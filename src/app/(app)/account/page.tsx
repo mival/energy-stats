@@ -1,0 +1,73 @@
+import {
+  Button,
+  Card,
+  Field,
+  Input,
+  Notice,
+  PageTitle,
+  Select,
+} from "@/components/ui";
+import { getT } from "@/i18n/server";
+import { requireUser } from "@/server/auth/session";
+import { changePassword, setLocale } from "./actions";
+
+export default async function AccountPage({
+  searchParams,
+}: PageProps<"/account">) {
+  const user = await requireUser();
+  const { t, locale } = await getT();
+  const { saved, error } = await searchParams;
+  return (
+    <>
+      <PageTitle>{t("account.title")}</PageTitle>
+      {saved ? <Notice>{t("common.saved")}</Notice> : null}
+      <Notice kind="warning">
+        {error === "password"
+          ? t("account.wrongPassword")
+          : error
+            ? t("validation.invalid")
+            : null}
+      </Notice>
+      <p className="mb-4 text-sm text-muted">
+        {user.name} · {user.email}
+      </p>
+      <div className="grid gap-6 md:grid-cols-2">
+        <Card>
+          <form action={setLocale} className="flex items-end gap-2">
+            <Field label={t("account.language")} className="flex-1">
+              <Select name="locale" defaultValue={locale}>
+                <option value="cs">Čeština</option>
+                <option value="en">English</option>
+              </Select>
+            </Field>
+            <Button>{t("common.save")}</Button>
+          </form>
+        </Card>
+        <Card>
+          <form action={changePassword} className="flex flex-col gap-3">
+            <Field label={t("account.currentPassword")}>
+              <Input
+                name="current"
+                type="password"
+                autoComplete="current-password"
+                required
+              />
+            </Field>
+            <Field label={t("account.newPassword")}>
+              <Input
+                name="password"
+                type="password"
+                minLength={10}
+                autoComplete="new-password"
+                required
+              />
+            </Field>
+            <div>
+              <Button>{t("account.changePassword")}</Button>
+            </div>
+          </form>
+        </Card>
+      </div>
+    </>
+  );
+}

@@ -1,0 +1,88 @@
+import { describe, expect, it } from "vitest";
+import {
+  checkNewValue,
+  intervals,
+  monthly,
+  type ReadingPoint,
+} from "./consumption";
+
+const r = (
+  date: string,
+  value: number,
+  extra: Partial<ReadingPoint> = {},
+): ReadingPoint => ({
+  readAt: new Date(`${date}T00:00:00`),
+  value,
+  type: "regular",
+  oldMeterFinalValue: null,
+  ...extra,
+});
+
+describe("intervals", () => {
+  it("calculates the consumption and the daily average", () => {
+    const list = intervals([r("2026-01-11", 150), r("2026-01-01", 100)]);
+    expect(list).toHaveLength(1);
+    expect(list[0].consumption).toBe(50);
+    expect(list[0].days).toBeCloseTo(10);
+    expect(list[0].perDay).toBeCloseTo(5);
+  });
+
+  it("uses the final value of the old meter for a replacement", () => {
+    const list = intervals([
+      r("2026-01-01", 900),
+      r("2026-01-11", 3, { type: "replacement", oldMeterFinalValue: 950 }),
+      r("2026-01-21", 23),
+    ]);
+    expect(list.map((i) => i.consumption)).toEqual([50, 20]);
+  });
+});
+
+describe("monthly", () => {
+  it("splits an interval over two months by linear interpolation", () => {
+    // 31 days, 1 unit for each day. 16 days in January (16th to 1st), 15 days in February.
+    const months = monthly([r("2026-01-16", 0), r("2026-02-16", 31)]);
+    expect(months).toHaveLength(2);
+    expect(months[0]).toMatchObject({ year: 2026, month: 0, complete: false });
+    expect(months[0].consumption).toBeCloseTo(16, 0);
+    expect(months[1].consumption).toBeCloseTo(15, 0);
+  });
+
+  it("marks a month as complete when readings cover all of it", () => {
+    const months = monthly([r("2025-12-20", 0), r("2026-02-10", 52)]);
+    const jan = months.find((m) => m.month === 0);
+    expect(jan?.complete).toBe(true);
+    expect(jan?.consumption).toBeCloseTo(31, 0);
+  });
+
+  it("returns nothing for fewer than two readings", () => {
+    expect(monthly([r("2026-01-01", 1)])).toEqual([]);
+  });
+});
+
+describe("checkNewValue", () => {
+  const points = [r("2026-01-01", 100), r("2026-03-01", 300)];
+
+  it("accepts a value between its neighbours", () => {
+    expect(checkNewValue(points, r("2026-02-01", 200))).toBeNull();
+  });
+
+  it("finds a value lower than the previous reading", () => {
+    expect(checkNewValue(points, r("2026-02-01", 50))).toBe(
+      "lower_than_previous",
+    );
+  });
+
+  it("finds a value higher than the next reading", () => {
+    expect(checkNewValue(points, r("2026-02-01", 400))).toBe(
+      "higher_than_next",
+    );
+  });
+
+  it("accepts a low value for a meter replacement", () => {
+    const candidate = r("2026-04-01", 2, {
+      type: "replacement",
+      oldMeterFinalValue: 350,
+    });
+    expect(checkNewValue(points, candidate)).toBeNull();
+  });
+});

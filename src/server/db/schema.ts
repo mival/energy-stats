@@ -1,0 +1,176 @@
+import { relations, sql } from "drizzle-orm";
+import {
+  boolean,
+  customType,
+  index,
+  integer,
+  numeric,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+
+const bytea = customType<{ data: Buffer; driverData: Buffer | Uint8Array }>({
+  dataType: () => "bytea",
+  fromDriver: (value) => Buffer.from(value),
+});
+
+const timestamps = {
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp({ withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date()),
+};
+
+export const meterKind = pgEnum("meter_kind", ["electricity", "gas", "water"]);
+export const readingSource = pgEnum("reading_source", [
+  "manual",
+  "photo_device",
+  "photo_server",
+  "import",
+  "hass",
+]);
+export const readingType = pgEnum("reading_type", ["regular", "replacement"]);
+
+export const users = pgTable(
+  "users",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    email: text().notNull(),
+    name: text().notNull(),
+    passwordHash: text().notNull(),
+    isAdmin: boolean().notNull().default(false),
+    locale: text().notNull().default("cs"),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("users_email_unique").on(sql`lower(${t.email})`)],
+);
+
+export const sessions = pgTable(
+  "sessions",
+  {
+    // SHA-256 of the cookie token. The database never holds the token itself.
+    id: text().primaryKey(),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("sessions_user_idx").on(t.userId)],
+);
+
+export const places = pgTable("places", {
+  id: integer().primaryKey().generatedAlwaysAsIdentity(),
+  name: text().notNull(),
+  address: text(),
+  ...timestamps,
+});
+
+export const placeMembers = pgTable(
+  "place_members",
+  {
+    placeId: integer()
+      .notNull()
+      .references(() => places.id, { onDelete: "cascade" }),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.placeId, t.userId] }),
+    index("place_members_user_idx").on(t.userId),
+  ],
+);
+
+export const meters = pgTable(
+  "meters",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    placeId: integer()
+      .notNull()
+      .references(() => places.id, { onDelete: "cascade" }),
+    kind: meterKind().notNull(),
+    name: text().notNull(),
+    unit: text().notNull(),
+    serialNumber: text(),
+    // Number of decimal places on the meter display. The OCR prompt uses it.
+    decimals: integer().notNull().default(0),
+    // Home Assistant entity for the comparison (iteration 2).
+    hassEntityId: text(),
+    active: boolean().notNull().default(true),
+    position: integer().notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [index("meters_place_idx").on(t.placeId)],
+);
+
+export const readings = pgTable(
+  "readings",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    meterId: integer()
+      .notNull()
+      .references(() => meters.id, { onDelete: "cascade" }),
+    readAt: timestamp({ withTimezone: true }).notNull(),
+    value: numeric({ precision: 16, scale: 4, mode: "number" }).notNull(),
+    type: readingType().notNull().default("regular"),
+    // For a replacement: the last value of the old meter. "value" is the first value of the new meter.
+    oldMeterFinalValue: numeric({ precision: 16, scale: 4, mode: "number" }),
+    source: readingSource().notNull().default("manual"),
+    note: text(),
+    createdById: integer().references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [uniqueIndex("readings_meter_read_at_unique").on(t.meterId, t.readAt)],
+);
+
+export const readingPhotos = pgTable("reading_photos", {
+  readingId: integer()
+    .primaryKey()
+    .references(() => readings.id, { onDelete: "cascade" }),
+  contentType: text().notNull(),
+  data: bytea().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+export const usersRelations = relations(users, ({ many }) => ({
+  memberships: many(placeMembers),
+}));
+
+export const placesRelations = relations(places, ({ many }) => ({
+  members: many(placeMembers),
+  meters: many(meters),
+}));
+
+export const placeMembersRelations = relations(placeMembers, ({ one }) => ({
+  place: one(places, {
+    fields: [placeMembers.placeId],
+    references: [places.id],
+  }),
+  user: one(users, { fields: [placeMembers.userId], references: [users.id] }),
+}));
+
+export const metersRelations = relations(meters, ({ one, many }) => ({
+  place: one(places, { fields: [meters.placeId], references: [places.id] }),
+  readings: many(readings),
+}));
+
+export const readingsRelations = relations(readings, ({ one }) => ({
+  meter: one(meters, { fields: [readings.meterId], references: [meters.id] }),
+  photo: one(readingPhotos, {
+    fields: [readings.id],
+    references: [readingPhotos.readingId],
+  }),
+}));
+
+export type User = typeof users.$inferSelect;
+export type Place = typeof places.$inferSelect;
+export type Meter = typeof meters.$inferSelect;
+export type Reading = typeof readings.$inferSelect;
+export type MeterKind = (typeof meterKind.enumValues)[number];
+export type ReadingSource = (typeof readingSource.enumValues)[number];

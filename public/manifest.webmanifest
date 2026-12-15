@@ -1,0 +1,9 @@
+{
+  "name": "Energie",
+  "short_name": "Energie",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1b64be",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

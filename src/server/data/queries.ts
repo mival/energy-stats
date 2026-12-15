@@ -1,0 +1,96 @@
+import "server-only";
+import { asc, desc, eq, inArray } from "drizzle-orm";
+import type { ReadingPoint } from "@/lib/consumption";
+import type { CurrentUser } from "../auth/session";
+import { db } from "../db/client";
+import {
+  meters,
+  placeMembers,
+  places,
+  readingPhotos,
+  readings,
+  users,
+} from "../db/schema";
+
+export async function placesOfUser(user: CurrentUser) {
+  return db()
+    .select({ id: places.id, name: places.name, address: places.address })
+    .from(places)
+    .innerJoin(placeMembers, eq(placeMembers.placeId, places.id))
+    .where(eq(placeMembers.userId, user.id))
+    .orderBy(asc(places.name));
+}
+
+export async function metersOfPlaces(placeIds: number[]) {
+  if (placeIds.length === 0) return [];
+  return db()
+    .select()
+    .from(meters)
+    .where(inArray(meters.placeId, placeIds))
+    .orderBy(asc(meters.position), asc(meters.id));
+}
+
+export async function membersOfPlace(placeId: number) {
+  return db()
+    .select({ id: users.id, name: users.name, email: users.email })
+    .from(placeMembers)
+    .innerJoin(users, eq(users.id, placeMembers.userId))
+    .where(eq(placeMembers.placeId, placeId))
+    .orderBy(asc(users.name));
+}
+
+export async function readingsOfMeter(meterId: number) {
+  return db()
+    .select({
+      id: readings.id,
+      readAt: readings.readAt,
+      value: readings.value,
+      type: readings.type,
+      oldMeterFinalValue: readings.oldMeterFinalValue,
+      source: readings.source,
+      note: readings.note,
+      hasPhoto: readingPhotos.readingId,
+    })
+    .from(readings)
+    .leftJoin(readingPhotos, eq(readingPhotos.readingId, readings.id))
+    .where(eq(readings.meterId, meterId))
+    .orderBy(asc(readings.readAt));
+}
+
+/** The last two readings of each meter, for the overview. */
+export async function latestReadings(meterIds: number[]) {
+  if (meterIds.length === 0) return new Map<number, ReadingPoint[]>();
+  const rows = await db()
+    .select({
+      meterId: readings.meterId,
+      readAt: readings.readAt,
+      value: readings.value,
+      type: readings.type,
+      oldMeterFinalValue: readings.oldMeterFinalValue,
+    })
+    .from(readings)
+    .where(inArray(readings.meterId, meterIds))
+    .orderBy(desc(readings.readAt));
+  const map = new Map<number, ReadingPoint[]>();
+  for (const row of rows) {
+    const list = map.get(row.meterId) ?? [];
+    if (list.length < 2) list.push(row);
+    map.set(row.meterId, list);
+  }
+  return map;
+}
+
+export async function readingPointsOfMeter(
+  meterId: number,
+): Promise<ReadingPoint[]> {
+  return db()
+    .select({
+      readAt: readings.readAt,
+      value: readings.value,
+      type: readings.type,
+      oldMeterFinalValue: readings.oldMeterFinalValue,
+    })
+    .from(readings)
+    .where(eq(readings.meterId, meterId))
+    .orderBy(asc(readings.readAt));
+}
