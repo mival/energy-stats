@@ -66,7 +66,7 @@ export function MeterForm({
           defaultValue={meter?.hassEntityId ?? ""}
         />
       </Field>
-      <Field label="#">
+      <Field label={t("meter.position")} hint={t("meter.positionHint")}>
         <Input
           name="position"
           type="number"

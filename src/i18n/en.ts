@@ -51,6 +51,8 @@ export const en: Record<MessageKey, string> = {
   "meter.serial": "Serial number",
   "meter.decimals": "Decimal places on the display",
   "meter.active": "Active",
+  "meter.position": "Order",
+  "meter.positionHint": "Lower number = higher in the list",
   "meter.hassEntity": "Home Assistant entity",
   "meter.readings": "Readings",
   "meter.value": "Value",

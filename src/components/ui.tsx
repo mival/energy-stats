@@ -56,10 +56,13 @@ export function Select({ className, ...props }: ComponentProps<"select">) {
 export function Field({
   label,
   children,
+  hint,
   className,
 }: {
   label: ReactNode;
   children: ReactNode;
+  /** A short help text under the control. */
+  hint?: ReactNode;
   className?: string;
 }) {
   return (
@@ -67,6 +70,7 @@ export function Field({
     <label className={cx("flex flex-col gap-1 text-sm", className)}>
       <span className="text-muted">{label}</span>
       {children}
+      {hint ? <span className="text-xs text-muted">{hint}</span> : null}
     </label>
   );
 }

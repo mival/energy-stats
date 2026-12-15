@@ -49,6 +49,8 @@ export const cs = {
   "meter.serial": "Výrobní číslo",
   "meter.decimals": "Desetinná místa na displeji",
   "meter.active": "Aktivní",
+  "meter.position": "Pořadí",
+  "meter.positionHint": "Nižší číslo = výš v seznamu",
   "meter.hassEntity": "Entita v Home Assistantu",
   "meter.readings": "Odečty",
   "meter.value": "Stav",
