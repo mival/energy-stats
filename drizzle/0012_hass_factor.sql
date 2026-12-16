@@ -1,0 +1,1 @@
+ALTER TABLE "meters" ADD COLUMN "hass_factor" numeric(12, 4) DEFAULT 1 NOT NULL;

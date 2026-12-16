@@ -31,6 +31,7 @@ const meterSchema = z.object({
   serialNumber: text(200).nullable().optional(),
   decimals: z.number().int().min(0).max(4).default(0),
   hassEntityId: text(200).nullable().optional(),
+  hassFactor: number.positive().default(1),
   active: z.boolean().default(true),
   dualTariff: z.boolean().default(false),
   billingStartMonth: z.number().int().min(1).max(12).default(1),

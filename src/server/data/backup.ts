@@ -100,6 +100,7 @@ export async function backupOfUser(user: CurrentUser, withPhotos: boolean) {
           serialNumber: m.serialNumber,
           decimals: m.decimals,
           hassEntityId: m.hassEntityId,
+          hassFactor: m.hassFactor,
           active: m.active,
           dualTariff: m.dualTariff,
           billingStartMonth: m.billingStartMonth,

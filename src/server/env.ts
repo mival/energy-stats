@@ -24,6 +24,9 @@ const schema = z.object({
     .enum(["true", "false"])
     .optional()
     .transform((v) => v === "true"),
+  // Home Assistant comparison: base URL (without /api) and a long-lived access token.
+  HASS_URL: z.url().optional(),
+  HASS_TOKEN: z.string().optional(),
   // Web push notifications. Make the keys with `npx web-push generate-vapid-keys`.
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),

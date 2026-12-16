@@ -85,6 +85,13 @@
       "when": 1797439609913,
       "tag": "0011_push",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797439887732,
+      "tag": "0012_hass_factor",
+      "breakpoints": true
     }
   ]
 }

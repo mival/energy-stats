@@ -68,6 +68,7 @@ To use PostgreSQL, set `DATABASE_URL=postgres://user:password@host:5432/db`.
 | `SMTP_HOST`, `SMTP_FROM`                      | no            | Turn on the email reminders. Example of `SMTP_FROM`: `Energie <energie@example.com>`.                                                                |
 | `SMTP_PORT`, `SMTP_SECURE`                    | no            | Default: 587 with STARTTLS. For port 465, set `SMTP_SECURE=true`.                                                                                    |
 | `SMTP_USER`, `SMTP_PASSWORD`                  | no            | SMTP login, when the server needs one.                                                                                                               |
+| `HASS_URL`, `HASS_TOKEN`                      | no            | Turn on the comparison with Home Assistant: the base URL (without `/api`) and a long-lived access token.                                             |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`       | no            | Turn on the push notifications of reading reminders. Make the keys with `npx web-push generate-vapid-keys`.                                          |
 | `VAPID_SUBJECT`                               | no            | A `mailto:` address or an https URL of the operator, for the push services. Default: `APP_PUBLIC_URL`.                                               |
 | `WEATHER_ENABLED`                             | no            | `1` turns on the weather normalization of gas consumption (see "Weather normalization").                                                             |
@@ -130,6 +131,21 @@ SMTP_FROM="Energie <name@seznam.cz>"   # the address must be the same as SMTP_US
 ```
 
 Use the same pattern for other providers. Most of them refuse a sender address that is not the login address.
+
+## Home Assistant comparison
+
+The meter page can show the monthly consumption from the readings next to the long-term statistics of a Home Assistant entity.
+
+1. In Home Assistant, create a long-lived access token (Profile → Security). A user without admin rights is enough.
+2. Set `HASS_URL` and `HASS_TOKEN`. The server must reach the URL.
+3. In the meter settings, set the entity (for example `sensor.energy_meter`) and the conversion.
+   The conversion is the number of entity units for one meter unit. For gas in kWh and a meter in m³, it is about 10.75. Else it is 1.
+
+How it works:
+
+- The server reads the monthly change of the entity over the WebSocket API (`recorder/statistics_during_period`). The entity must have long-term statistics (`state_class`).
+- It keeps the answer for 1 hour.
+- A counter that starts later than the readings shows only the months that Home Assistant has.
 
 ## Push notifications
 

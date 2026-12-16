@@ -27,6 +27,7 @@ import {
 } from "@/server/data/queries";
 import { importCsv } from "../actions";
 import { BillCard } from "./bill-card";
+import { HassCard } from "./hass-card";
 import { InvoiceCheckCard } from "./invoice-check-card";
 import { WeatherCard } from "./weather-card";
 
@@ -333,6 +334,19 @@ export default async function MeterPage({
           </details>
         </Card>
 
+        <HassCard
+          t={t}
+          meter={meter}
+          months={months}
+          monthName={(y, m) =>
+            new Intl.DateTimeFormat(tag, {
+              month: "long",
+              year: "numeric",
+            }).format(new Date(y, m, 15))
+          }
+          number={(n) => fmt(n, 1)}
+          exact={(n) => fmt(n, 4)}
+        />
         <WeatherCard
           t={t}
           meter={meter}

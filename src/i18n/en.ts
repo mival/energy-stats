@@ -294,4 +294,19 @@ export const en: Record<MessageKey, string> = {
   "push.failed": "It did not work. Try again.",
   "push.testTitle": "Energie: test",
   "push.testBody": "Notifications work.",
+  "meter.hassFactor": "Home Assistant conversion",
+  "meter.hassFactorHint":
+    "Units of the entity for 1 unit of the meter. Example: gas in kWh: 10.75. Else 1.",
+  "hass.title": "Comparison with Home Assistant",
+  "hass.note":
+    "Monthly consumption from the readings and from the statistics of the entity {entity}.",
+  "hass.factorNote":
+    "The app divides the HA values by {factor} for each {unit}.",
+  "hass.failed":
+    "Home Assistant does not answer now, or the token is not valid.",
+  "hass.noData": "Home Assistant has no long-term statistics for this entity.",
+  "hass.readings": "Readings",
+  "hass.hass": "Home Assistant",
+  "hass.footnote":
+    "* The readings cover only a part of the month. Difference = (HA − readings) / readings.",
 };

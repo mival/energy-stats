@@ -136,6 +136,7 @@ const meterSchema = z.object({
   serialNumber: optionalText,
   decimals: z.coerce.number().int().min(0).max(4),
   hassEntityId: optionalText,
+  hassFactor: z.coerce.number().positive().max(1_000_000),
   position: z.coerce.number().int().min(0).max(1000),
   active: z.boolean(),
   dualTariff: z.boolean(),
@@ -153,6 +154,9 @@ function meterFields(formData: FormData) {
       "hassEntityId",
     ]),
     position: String(formData.get("position") || "0"),
+    hassFactor: String(formData.get("hassFactor") || "1")
+      .replace(/\s/g, "")
+      .replace(",", "."),
     active: formData.get("active") === "on",
     dualTariff: formData.get("dualTariff") === "on",
     billingStartMonth: formData.get("billingStartMonth") ?? undefined,

@@ -114,8 +114,12 @@ export const meters = pgTable(
     serialNumber: text(),
     // Number of decimal places on the meter display. The OCR prompt uses it.
     decimals: integer().notNull().default(0),
-    // Home Assistant entity for the comparison (iteration 2).
+    // Home Assistant entity for the comparison. It must have long-term statistics.
     hassEntityId: text(),
+    // Units of the entity for one unit of the meter. Example: 10.75 kWh for 1 m³ of gas.
+    hassFactor: numeric({ precision: 12, scale: 4, mode: "number" })
+      .notNull()
+      .default(1),
     active: boolean().notNull().default(true),
     // Two-tariff electricity meter: a high (VT) and a low (NT) register.
     dualTariff: boolean().notNull().default(false),

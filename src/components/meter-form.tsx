@@ -69,6 +69,14 @@ export function MeterForm({
           defaultValue={meter?.hassEntityId ?? ""}
         />
       </Field>
+      <Field label={t("meter.hassFactor")} hint={t("meter.hassFactorHint")}>
+        <Input
+          name="hassFactor"
+          inputMode="decimal"
+          pattern="[0-9 ]*[.,]?[0-9]*"
+          defaultValue={String(meter?.hassFactor ?? 1)}
+        />
+      </Field>
       <Field label={t("meter.position")} hint={t("meter.positionHint")}>
         <Input
           name="position"

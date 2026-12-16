@@ -287,6 +287,18 @@ export const cs = {
   "push.failed": "Nepodařilo se. Zkuste to znovu.",
   "push.testTitle": "Energie: zkouška",
   "push.testBody": "Upozornění fungují.",
+  "meter.hassFactor": "Přepočet z Home Assistantu",
+  "meter.hassFactorHint":
+    "Jednotek entity na 1 jednotku měřidla. Např. plyn v kWh: 10,75. Jinak 1.",
+  "hass.title": "Porovnání s Home Assistantem",
+  "hass.note": "Měsíční spotřeba z odečtů a ze statistik entity {entity}.",
+  "hass.factorNote": "Hodnoty z HA jsou vydělené {factor} na {unit}.",
+  "hass.failed": "Home Assistant teď neodpovídá nebo token není platný.",
+  "hass.noData": "Home Assistant pro tuto entitu nemá dlouhodobé statistiky.",
+  "hass.readings": "Odečty",
+  "hass.hass": "Home Assistant",
+  "hass.footnote":
+    "* Odečty pokrývají jen část měsíce. Rozdíl = (HA − odečty) / odečty.",
 } as const;
 
 export type MessageKey = keyof typeof cs;

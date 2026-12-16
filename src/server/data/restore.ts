@@ -120,6 +120,7 @@ export async function restoreBackup(
               serialNumber: meter.serialNumber ?? null,
               decimals: meter.decimals,
               hassEntityId: meter.hassEntityId ?? null,
+              hassFactor: meter.hassFactor,
               active: meter.active,
               dualTariff: meter.dualTariff,
               billingStartMonth: meter.billingStartMonth,
