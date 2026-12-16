@@ -299,6 +299,8 @@ export const cs = {
   "hass.hass": "Home Assistant",
   "hass.footnote":
     "* Odečty pokrývají jen část měsíce. Rozdíl = (HA − odečty) / odečty.",
+  "hass.spikes":
+    "Vynecháno {count} h s chybným skokem nebo poklesem v HA (celkem {total} {unit}).",
 } as const;
 
 export type MessageKey = keyof typeof cs;

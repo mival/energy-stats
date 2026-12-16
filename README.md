@@ -143,7 +143,8 @@ The meter page can show the monthly consumption from the readings next to the lo
 
 How it works:
 
-- The server reads the monthly change of the entity over the WebSocket API (`recorder/statistics_during_period`). The entity must have long-term statistics (`state_class`).
+- The server reads the hourly change of the entity over the WebSocket API (`recorder/statistics_during_period`). The entity must have long-term statistics (`state_class`).
+- It adds the hours into months. It leaves out negative changes and false jumps (an hour above 10 times the 99th percentile). The card shows how many hours it left out.
 - It keeps the answer for 1 hour.
 - A counter that starts later than the readings shows only the months that Home Assistant has.
 

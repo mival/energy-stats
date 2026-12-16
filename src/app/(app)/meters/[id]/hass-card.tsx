@@ -30,7 +30,9 @@ export async function HassCard({
   const now = new Date();
   const from = new Date(now.getFullYear(), now.getMonth() - MONTHS_BACK + 1, 1);
   const hass = await hassMonths(meter.hassEntityId, from);
-  const rows = hass ? compareWithHass(months, hass, meter.hassFactor) : [];
+  const rows = hass
+    ? compareWithHass(months, hass.months, meter.hassFactor)
+    : [];
 
   return (
     <Card>
@@ -91,6 +93,15 @@ export async function HassCard({
           </table>
         </TableScroll>
       )}
+      {hass && hass.dropped > 0 ? (
+        <p className="mt-2 text-xs text-muted">
+          {t("hass.spikes", {
+            count: hass.dropped,
+            total: number(hass.droppedTotal / meter.hassFactor),
+            unit: meter.unit,
+          })}
+        </p>
+      ) : null}
       <p className="mt-2 text-xs text-muted">{t("hass.footnote")}</p>
     </Card>
   );

@@ -309,4 +309,6 @@ export const en: Record<MessageKey, string> = {
   "hass.hass": "Home Assistant",
   "hass.footnote":
     "* The readings cover only a part of the month. Difference = (HA − readings) / readings.",
+  "hass.spikes":
+    "Left out {count} h with a false jump or drop in HA (total {total} {unit}).",
 };

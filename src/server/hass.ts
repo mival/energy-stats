@@ -1,10 +1,10 @@
 import "server-only";
-import type { HassMonth } from "@/lib/hass";
+import { type HassHour, type HassMonths, monthsFromHours } from "@/lib/hass";
 import { env } from "./env";
 
 const CACHE_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 10_000;
-const cache = new Map<string, { at: number; months: HassMonth[] }>();
+const cache = new Map<string, { at: number; result: HassMonths }>();
 
 /** True when HASS_URL and HASS_TOKEN are set. */
 export function hassEnabled(): boolean {
@@ -15,10 +15,10 @@ export function hassEnabled(): boolean {
 type StatRow = { start: number | string; change?: number | null };
 
 /**
- * Asks Home Assistant for the monthly change of an entity over the WebSocket API
+ * Asks Home Assistant for the hourly change of an entity over the WebSocket API
  * (recorder/statistics_during_period). Only long-term statistics have older months.
  */
-function fetchMonths(entityId: string, from: Date): Promise<HassMonth[]> {
+function fetchHours(entityId: string, from: Date): Promise<HassHour[]> {
   const e = env();
   const url = `${(e.HASS_URL ?? "").replace(/\/+$/, "").replace(/^http/, "ws")}/api/websocket`;
   return new Promise((resolve, reject) => {
@@ -27,11 +27,11 @@ function fetchMonths(entityId: string, from: Date): Promise<HassMonth[]> {
       socket.close();
       reject(new Error("Home Assistant: timeout"));
     }, TIMEOUT_MS);
-    const finish = (error: Error | null, months?: HassMonth[]) => {
+    const finish = (error: Error | null, hours?: HassHour[]) => {
       clearTimeout(timer);
       socket.close();
       if (error) reject(error);
-      else resolve(months ?? []);
+      else resolve(hours ?? []);
     };
     socket.addEventListener("error", () =>
       finish(new Error("Home Assistant: connection failed")),
@@ -62,7 +62,7 @@ function fetchMonths(entityId: string, from: Date): Promise<HassMonth[]> {
             type: "recorder/statistics_during_period",
             start_time: from.toISOString(),
             statistic_ids: [entityId],
-            period: "month",
+            period: "hour",
             types: ["change"],
           }),
         );
@@ -77,32 +77,31 @@ function fetchMonths(entityId: string, from: Date): Promise<HassMonth[]> {
           null,
           rows
             .filter((r) => typeof r.change === "number")
-            .map((r) => {
-              const start = new Date(r.start);
-              return {
-                year: start.getFullYear(),
-                month: start.getMonth(),
-                change: r.change as number,
-              };
-            }),
+            .map((r) => ({
+              start: new Date(r.start).getTime(),
+              change: r.change as number,
+            })),
         );
       }
     });
   });
 }
 
-/** Monthly change of an entity, from the cache (1 hour) or from Home Assistant. Null when the request fails. */
+/**
+ * Monthly change of an entity without false jumps, from the cache (1 hour) or from Home Assistant.
+ * Null when the request fails.
+ */
 export async function hassMonths(
   entityId: string,
   from: Date,
-): Promise<HassMonth[] | null> {
+): Promise<HassMonths | null> {
   const key = `${entityId}@${from.toISOString().slice(0, 7)}`;
   const hit = cache.get(key);
-  if (hit && Date.now() - hit.at < CACHE_MS) return hit.months;
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.result;
   try {
-    const months = await fetchMonths(entityId, from);
-    cache.set(key, { at: Date.now(), months });
-    return months;
+    const result = monthsFromHours(await fetchHours(entityId, from));
+    cache.set(key, { at: Date.now(), result });
+    return result;
   } catch (error) {
     console.warn(String(error instanceof Error ? error.message : error));
     return null;
