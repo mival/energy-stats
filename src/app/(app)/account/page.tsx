@@ -13,6 +13,7 @@ import { requireUser } from "@/server/auth/session";
 import { db } from "@/server/db/client";
 import { users } from "@/server/db/schema";
 import { mailEnabled } from "@/server/mail";
+import { pushPublicKey } from "@/server/push";
 import {
   changePassword,
   sendTestMail,
@@ -20,6 +21,7 @@ import {
   setLocale,
 } from "./actions";
 import { PasskeysCard } from "./passkeys-card";
+import { PushCard } from "./push-card";
 
 export default async function AccountPage({
   searchParams,
@@ -28,6 +30,7 @@ export default async function AccountPage({
   const { t, locale } = await getT();
   const { saved, error, restored, readings, mailSent } = await searchParams;
   const mail = mailEnabled();
+  const pushKey = pushPublicKey();
   const [settings] = mail
     ? await db()
         .select({ emailReminders: users.emailReminders })
@@ -119,6 +122,24 @@ export default async function AccountPage({
               </div>
             </form>
           </Card>
+        ) : null}
+        {pushKey ? (
+          <PushCard
+            publicKey={pushKey}
+            labels={{
+              title: t("push.title"),
+              hint: t("push.hint"),
+              on: t("push.on"),
+              off: t("push.off"),
+              enable: t("push.enable"),
+              disable: t("push.disable"),
+              test: t("push.test"),
+              testSent: t("push.testSent"),
+              unsupported: t("push.unsupported"),
+              denied: t("push.denied"),
+              failed: t("push.failed"),
+            }}
+          />
         ) : null}
         <Card>
           <h2 className="mb-1 font-medium">{t("backup.title")}</h2>

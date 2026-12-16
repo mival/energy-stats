@@ -88,3 +88,40 @@ self.addEventListener("message", (event) => {
     event.waitUntil(caches.delete(PAGES));
   }
 });
+
+// Web push: a reading reminder from the server.
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch {
+    data = { body: event.data?.text() };
+  }
+  event.waitUntil(
+    self.registration.showNotification(data.title || "Energie", {
+      body: data.body || "",
+      icon: "/icon-192.png",
+      badge: "/icon-192.png",
+      tag: "reading-reminder",
+      data: { url: data.url || "/" },
+    }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(
+    event.notification.data?.url || "/",
+    self.location.origin,
+  );
+  if (url.origin !== self.location.origin) return;
+  event.waitUntil(
+    self.clients
+      .matchAll({ type: "window", includeUncontrolled: true })
+      .then((list) => {
+        const open = list.find((c) => new URL(c.url).origin === url.origin);
+        if (open) return open.focus().then((c) => c.navigate(url.href));
+        return self.clients.openWindow(url.href);
+      }),
+  );
+});

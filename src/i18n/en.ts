@@ -279,4 +279,19 @@ export const en: Record<MessageKey, string> = {
     "Waiting to send: {n} (the app sends them when it is online).",
   "outbox.failed":
     "The server did not accept some readings. Check them when you are online.",
+  "push.title": "Device notifications",
+  "push.hint":
+    "A reading reminder as a notification on this device (phone, computer). On an iPhone only in the app added to the home screen.",
+  "push.on": "Notifications are on for this device.",
+  "push.off": "Notifications are off for this device.",
+  "push.enable": "Turn on notifications",
+  "push.disable": "Turn off",
+  "push.test": "Send a test notification",
+  "push.testSent": "Sent. The notification should show soon.",
+  "push.unsupported": "This browser does not support notifications.",
+  "push.denied":
+    "The browser blocks notifications for this site. Allow them in the site settings.",
+  "push.failed": "It did not work. Try again.",
+  "push.testTitle": "Energie: test",
+  "push.testBody": "Notifications work.",
 };

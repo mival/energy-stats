@@ -272,6 +272,22 @@ export const authChallenges = pgTable("auth_challenges", {
   expiresAt: timestamp({ withTimezone: true }).notNull(),
 });
 
+// Web push subscriptions: one for each device of a user that allows notifications.
+export const pushSubscriptions = pgTable(
+  "push_subscriptions",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    endpoint: text().notNull().unique(),
+    p256dh: text().notNull(),
+    auth: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("push_subscriptions_user_idx").on(t.userId)],
+);
+
 // A real invoice of the supplier, to compare with the calculation of the app.
 export const invoices = pgTable(
   "invoices",

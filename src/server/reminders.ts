@@ -1,19 +1,30 @@
 import "server-only";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { desc, eq, inArray } from "drizzle-orm";
 import { formatDate, isLocale, translator } from "@/i18n";
 import { needsReminder } from "@/lib/consumption";
 import { db } from "./db/client";
-import { meters, placeMembers, places, readings, users } from "./db/schema";
+import {
+  meters,
+  placeMembers,
+  places,
+  pushSubscriptions,
+  readings,
+  users,
+} from "./db/schema";
 import { env } from "./env";
 import { mailEnabled, sendMail } from "./mail";
+import { pushEnabled, sendPush } from "./push";
 
 /**
- * Sends one email to each user with meters that are due.
- * It marks the meters, so the next email about them comes after a new reading or after a week.
- * Returns the number of emails.
+ * Sends one email and one push notification to each user with meters that are due.
+ * Email: when SMTP is set and the user wants emails. Push: to each device that the user allowed.
+ * It marks the meters, so the next reminder about them comes after a new reading or after a week.
+ * Returns the number of emails and notifications.
  */
 export async function sendReminders(now = new Date()): Promise<number> {
-  if (!mailEnabled()) return 0;
+  const mail = mailEnabled();
+  const push = pushEnabled();
+  if (!mail && !push) return 0;
   const meterRows = await db()
     .select({
       id: meters.id,
@@ -53,39 +64,57 @@ export async function sendReminders(now = new Date()): Promise<number> {
   );
   if (due.length === 0) return 0;
 
-  const members = await db()
-    .select({
-      placeId: placeMembers.placeId,
-      email: users.email,
-      name: users.name,
-      locale: users.locale,
-    })
-    .from(placeMembers)
-    .innerJoin(users, eq(users.id, placeMembers.userId))
-    .where(
-      and(
+  const pushUsers = new Set(
+    push
+      ? (
+          await db()
+            .selectDistinct({ userId: pushSubscriptions.userId })
+            .from(pushSubscriptions)
+        ).map((r) => r.userId)
+      : [],
+  );
+  const members = (
+    await db()
+      .select({
+        placeId: placeMembers.placeId,
+        userId: users.id,
+        email: users.email,
+        name: users.name,
+        locale: users.locale,
+        emailReminders: users.emailReminders,
+      })
+      .from(placeMembers)
+      .innerJoin(users, eq(users.id, placeMembers.userId))
+      .where(
         inArray(placeMembers.placeId, [...new Set(due.map((m) => m.placeId))]),
-        eq(users.emailReminders, true),
-      ),
-    );
+      )
+  ).filter((m) => (mail && m.emailReminders) || pushUsers.has(m.userId));
 
   const byUser = new Map<
-    string,
-    { name: string; locale: string; meters: typeof due }
+    number,
+    {
+      email: string;
+      name: string;
+      locale: string;
+      wantsMail: boolean;
+      meters: typeof due;
+    }
   >();
   for (const member of members) {
-    const entry = byUser.get(member.email) ?? {
+    const entry = byUser.get(member.userId) ?? {
+      email: member.email,
       name: member.name,
       locale: member.locale,
+      wantsMail: mail && member.emailReminders,
       meters: [],
     };
     entry.meters.push(...due.filter((m) => m.placeId === member.placeId));
-    byUser.set(member.email, entry);
+    byUser.set(member.userId, entry);
   }
 
   let sent = 0;
   const sentMeters = new Set<number>();
-  for (const [email, entry] of byUser) {
+  for (const [userId, entry] of byUser) {
     const locale = isLocale(entry.locale) ? entry.locale : "cs";
     const t = translator(locale);
     const lines = entry.meters.map((m) => {
@@ -100,19 +129,30 @@ export async function sendReminders(now = new Date()): Promise<number> {
     const link = env().APP_PUBLIC_URL
       ? `\n\n${env().APP_PUBLIC_URL}${placeIds.length === 1 ? `/places/${placeIds[0]}/read` : "/"}`
       : "";
-    try {
-      await sendMail({
-        to: email,
-        subject: t("mail.reminderSubject"),
-        text: `${t("mail.hello", { name: entry.name })}\n\n${t("mail.reminderBody")}\n\n${lines.join("\n")}${link}\n\n${t("mail.footer")}`,
+    if (entry.wantsMail) {
+      try {
+        await sendMail({
+          to: entry.email,
+          subject: t("mail.reminderSubject"),
+          text: `${t("mail.hello", { name: entry.name })}\n\n${t("mail.reminderBody")}\n\n${lines.join("\n")}${link}\n\n${t("mail.footer")}`,
+        });
+        sent++;
+        for (const m of entry.meters) sentMeters.add(m.id);
+      } catch (error) {
+        console.error("Reminder email failed:", error);
+      }
+    }
+    if (pushUsers.has(userId)) {
+      const devices = await sendPush([userId], {
+        title: t("mail.reminderSubject"),
+        body: entry.meters.map((m) => `${m.placeName}: ${m.name}`).join(", "),
+        url: placeIds.length === 1 ? `/places/${placeIds[0]}/read` : "/",
       });
-      sent++;
-      for (const m of entry.meters) sentMeters.add(m.id);
-    } catch (error) {
-      console.error("Reminder email failed:", error);
+      sent += devices;
+      if (devices > 0) for (const m of entry.meters) sentMeters.add(m.id);
     }
   }
-  // Mark also the meters of places without a member who wants emails. Else the app checks them each hour.
+  // Mark also the meters of places without a member who wants reminders. Else the app checks them each hour.
   const withRecipients = new Set(members.map((x) => x.placeId));
   for (const m of due) {
     if (!withRecipients.has(m.placeId)) sentMeters.add(m.id);

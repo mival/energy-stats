@@ -24,6 +24,11 @@ const schema = z.object({
     .enum(["true", "false"])
     .optional()
     .transform((v) => v === "true"),
+  // Web push notifications. Make the keys with `npx web-push generate-vapid-keys`.
+  VAPID_PUBLIC_KEY: z.string().optional(),
+  VAPID_PRIVATE_KEY: z.string().optional(),
+  // A "mailto:" address or an https URL of the operator. Default: APP_PUBLIC_URL.
+  VAPID_SUBJECT: z.string().optional(),
   // Weather normalization of gas consumption with Open-Meteo. Off by default.
   WEATHER_ENABLED: z
     .enum(["1", "true", "0", "false"])

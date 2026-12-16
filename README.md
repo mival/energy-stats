@@ -68,6 +68,8 @@ To use PostgreSQL, set `DATABASE_URL=postgres://user:password@host:5432/db`.
 | `SMTP_HOST`, `SMTP_FROM`                      | no            | Turn on the email reminders. Example of `SMTP_FROM`: `Energie <energie@example.com>`.                                                                |
 | `SMTP_PORT`, `SMTP_SECURE`                    | no            | Default: 587 with STARTTLS. For port 465, set `SMTP_SECURE=true`.                                                                                    |
 | `SMTP_USER`, `SMTP_PASSWORD`                  | no            | SMTP login, when the server needs one.                                                                                                               |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`       | no            | Turn on the push notifications of reading reminders. Make the keys with `npx web-push generate-vapid-keys`.                                          |
+| `VAPID_SUBJECT`                               | no            | A `mailto:` address or an https URL of the operator, for the push services. Default: `APP_PUBLIC_URL`.                                               |
 | `WEATHER_ENABLED`                             | no            | `1` turns on the weather normalization of gas consumption (see "Weather normalization").                                                             |
 | `OPEN_METEO_API_KEY`                          | no            | Key of the paid Open-Meteo plan. Without it the app uses the free API (for non-commercial use).                                                      |
 | `TZ`                                          | no            | Time zone for the monthly values. The Docker image uses `Europe/Prague`.                                                                             |
@@ -128,6 +130,15 @@ SMTP_FROM="Energie <name@seznam.cz>"   # the address must be the same as SMTP_US
 ```
 
 Use the same pattern for other providers. Most of them refuse a sender address that is not the login address.
+
+## Push notifications
+
+When `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` are set, each user can turn on notifications for a device on the page Account.
+
+- The reminder check (each hour from 8:00 to 20:00) sends one notification to each device of a user with due meters.
+- It works with or without SMTP. A user with email and push gets both.
+- On an iPhone or iPad, notifications work only in the app added to the home screen (iOS 16.4 or later).
+- The app deletes a device when the push service answers that it does not know it any more.
 
 ## Weather normalization
 

@@ -272,6 +272,21 @@ export const cs = {
   "outbox.waiting": "Čeká na odeslání: {n} (po připojení se odešle samo).",
   "outbox.failed":
     "Některé odečty server nepřijal. Zkontrolujte je po připojení.",
+  "push.title": "Upozornění v zařízení",
+  "push.hint":
+    "Připomínka odečtu jako oznámení v tomto zařízení (telefon, počítač). Na iPhonu jen v aplikaci přidané na plochu.",
+  "push.on": "V tomto zařízení jsou upozornění zapnutá.",
+  "push.off": "V tomto zařízení jsou upozornění vypnutá.",
+  "push.enable": "Zapnout upozornění",
+  "push.disable": "Vypnout",
+  "push.test": "Poslat zkušební upozornění",
+  "push.testSent": "Odesláno. Upozornění by se mělo za chvíli ukázat.",
+  "push.unsupported": "Tento prohlížeč upozornění nepodporuje.",
+  "push.denied":
+    "Upozornění jsou pro tuto stránku v prohlížeči zakázaná. Povolte je v nastavení stránky.",
+  "push.failed": "Nepodařilo se. Zkuste to znovu.",
+  "push.testTitle": "Energie: zkouška",
+  "push.testBody": "Upozornění fungují.",
 } as const;
 
 export type MessageKey = keyof typeof cs;

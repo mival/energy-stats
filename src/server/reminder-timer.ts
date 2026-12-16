@@ -1,7 +1,7 @@
 import { sendReminders } from "./reminders";
 
 const HOUR_MS = 60 * 60 * 1000;
-// Send emails only in the day, in the time zone of the server (TZ).
+// Send reminders only in the day, in the time zone of the server (TZ).
 const FIRST_HOUR = 8;
 const LAST_HOUR = 20;
 
@@ -10,7 +10,7 @@ async function tick() {
   if (hour < FIRST_HOUR || hour > LAST_HOUR) return;
   try {
     const sent = await sendReminders();
-    if (sent > 0) console.info(`Reminder emails sent: ${sent}`);
+    if (sent > 0) console.info(`Reminders sent: ${sent}`);
   } catch (error) {
     console.error("Reminder check failed:", error);
   }
