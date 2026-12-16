@@ -44,6 +44,7 @@ export function monthCost(
 }
 
 export type MonthEstimate = {
+  year: number;
   month: number;
   consumption: number;
   /** actual = a complete month, lastYear = same month one year before, average = the usual daily rate. */
@@ -54,14 +55,36 @@ function daysInMonth(year: number, month: number) {
   return new Date(year, month + 1, 0).getDate();
 }
 
+/** The 12 months of a billing year that starts in `startMonth` (0 = January) of `startYear`. */
+export function periodMonths(startYear: number, startMonth: number) {
+  return Array.from({ length: 12 }, (_, i) => ({
+    year: startYear + Math.floor((startMonth + i) / 12),
+    month: (startMonth + i) % 12,
+  }));
+}
+
+/** Start year of the billing year that contains `day`. */
+export function periodStartYear(day: Date, startMonth: number): number {
+  return day.getMonth() >= startMonth
+    ? day.getFullYear()
+    : day.getFullYear() - 1;
+}
+
+/** Name of a billing year: "2026" for a calendar year, else "2025/26". */
+export function periodLabel(startYear: number, startMonth: number): string {
+  if (startMonth === 0) return String(startYear);
+  return `${startYear}/${String((startYear + 1) % 100).padStart(2, "0")}`;
+}
+
 /**
- * Consumption of each month of a year. Complete months use the real data.
+ * Consumption of each month of a billing year. Complete months use the real data.
  * Other months use the same month of the year before, else the average daily rate of the last 12 complete months.
  * Null when there is no data for an estimate.
  */
 export function estimateYear(
   year: number,
   months: MonthConsumption[],
+  startMonth = 0,
 ): MonthEstimate[] | null {
   const complete = months.filter((m) => m.complete);
   if (complete.length === 0) return null;
@@ -75,21 +98,28 @@ export function estimateYear(
   const find = (y: number, m: number) =>
     complete.find((x) => x.year === y && x.month === m);
   const result: MonthEstimate[] = [];
-  for (let month = 0; month < 12; month++) {
-    const actual = find(year, month);
-    const before = find(year - 1, month);
+  for (const { year: y, month } of periodMonths(year, startMonth)) {
+    const actual = find(y, month);
+    const before = find(y - 1, month);
     if (actual) {
-      result.push({ month, consumption: actual.consumption, basis: "actual" });
+      result.push({
+        year: y,
+        month,
+        consumption: actual.consumption,
+        basis: "actual",
+      });
     } else if (before) {
       result.push({
+        year: y,
         month,
         consumption: before.consumption,
         basis: "lastYear",
       });
     } else {
       result.push({
+        year: y,
         month,
-        consumption: round2(dailyRate * daysInMonth(year, month)),
+        consumption: round2(dailyRate * daysInMonth(y, month)),
         basis: "average",
       });
     }
@@ -98,7 +128,10 @@ export function estimateYear(
 }
 
 export type YearBill = {
+  /** Start year of the billing year. */
   year: number;
+  /** First month of the billing year. 0 = January. */
+  startMonth: number;
   /** Consumption estimate for the full year. */
   consumption: number;
   /** Cost estimate for the full year. Null when a month has no price. */
@@ -111,7 +144,10 @@ export type YearBill = {
   actualMonths: number;
 };
 
-/** Consumption, cost and advance payments of a calendar year, with an estimate for the months without data. */
+/**
+ * Consumption, cost and advance payments of a billing year, with an estimate for the months without data.
+ * The billing year starts in `startMonth` (0 = January) of `year`.
+ */
 export function yearBill(
   year: number,
   months: MonthConsumption[],
@@ -119,21 +155,25 @@ export function yearBill(
   advances: AdvanceRow[],
   /** Months of the low tariff (NT) register of a two-tariff meter. Then `months` is the high tariff (VT). */
   monthsLow?: MonthConsumption[],
+  startMonth = 0,
 ): YearBill | null {
-  const estimate = estimateYear(year, months);
+  const estimate = estimateYear(year, months, startMonth);
   if (!estimate) return null;
-  const estimateLow = monthsLow ? estimateYear(year, monthsLow) : null;
+  const estimateLow = monthsLow
+    ? estimateYear(year, monthsLow, startMonth)
+    : null;
   let cost: number | null = 0;
   let advanceSum = 0;
-  for (const m of estimate) {
-    let c = monthCost(year, m.month, m.consumption, prices);
-    const low = estimateLow?.[m.month].consumption ?? 0;
+  for (const [i, m] of estimate.entries()) {
+    let c = monthCost(m.year, m.month, m.consumption, prices);
+    const low = estimateLow?.[i].consumption ?? 0;
     if (c !== null && low > 0) {
-      const price = activeAt(prices, monthStart(year, m.month));
+      const price = activeAt(prices, monthStart(m.year, m.month));
       c = round2(c + low * (price?.unitPriceLow ?? price?.unitPrice ?? 0));
     }
     cost = cost === null || c === null ? null : cost + c;
-    advanceSum += activeAt(advances, monthStart(year, m.month))?.perMonth ?? 0;
+    advanceSum +=
+      activeAt(advances, monthStart(m.year, m.month))?.perMonth ?? 0;
   }
   const consumption = round2(
     estimate.reduce((sum, m) => sum + m.consumption, 0) +
@@ -142,6 +182,7 @@ export function yearBill(
   const total = cost === null ? null : round2(cost);
   return {
     year,
+    startMonth,
     consumption,
     cost: total,
     advances: round2(advanceSum),

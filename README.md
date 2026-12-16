@@ -10,7 +10,8 @@ The user interface is in Czech (default) and English.
   3. Otherwise, type the value. The app keeps the photo with the reading.
 - Consumption between readings, the daily average, and monthly values with a comparison of years.
   The app calculates the monthly values with linear interpolation between readings.
-- Prices and monthly advance payments for each meter. The app calculates the cost of each year and estimates the refund or the extra payment.
+- Prices and monthly advance payments for each meter. The app calculates the cost of each billing year and estimates the refund or the extra payment.
+  The billing year can start in any month, as on the bill of the supplier.
 - Two-tariff electricity meters (VT and NT). Each reading has a value for each tariff, and each tariff can have its own price.
   The consumption is the sum of the two tariffs.
 - A forecast of the current year from the real months, last year and the average.

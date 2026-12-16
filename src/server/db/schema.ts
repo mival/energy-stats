@@ -110,6 +110,8 @@ export const meters = pgTable(
     active: boolean().notNull().default(true),
     // Two-tariff electricity meter: a high (VT) and a low (NT) register.
     dualTariff: boolean().notNull().default(false),
+    // First month of the billing year of the supplier. 1 = January (calendar year).
+    billingStartMonth: integer().notNull().default(1),
     position: integer().notNull().default(0),
     ...timestamps,
   },

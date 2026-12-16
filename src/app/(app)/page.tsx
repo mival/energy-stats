@@ -14,7 +14,7 @@ import {
   totalRegister,
   yearOverYear,
 } from "@/lib/consumption";
-import { yearBill } from "@/lib/costs";
+import { periodLabel, periodStartYear, yearBill } from "@/lib/costs";
 import { requireUser } from "@/server/auth/session";
 import {
   costsOfMeters,
@@ -39,7 +39,6 @@ export default async function DashboardPage() {
     readingPointsOfMeters(meterIds),
     costsOfMeters(meterIds),
   ]);
-  const thisYear = new Date().getFullYear();
   const tag = intlLocale(locale);
   const monthFormat = new Intl.DateTimeFormat(tag, {
     month: "short",
@@ -92,8 +91,10 @@ export default async function DashboardPage() {
                   const months = monthly(totalRegister(meterPoints));
                   const trend = lastCompleteMonths(months);
                   const yoy = yearOverYear(months);
+                  const startMonth = meter.billingStartMonth - 1;
+                  const billYear = periodStartYear(new Date(), startMonth);
                   const bill = yearBill(
-                    thisYear,
+                    billYear,
                     meter.dualTariff
                       ? monthly(highRegister(meterPoints))
                       : months,
@@ -102,6 +103,7 @@ export default async function DashboardPage() {
                     meter.dualTariff
                       ? monthly(lowRegister(meterPoints))
                       : undefined,
+                    startMonth,
                   );
                   const money = new Intl.NumberFormat(tag, {
                     style: "currency",
@@ -201,7 +203,9 @@ export default async function DashboardPage() {
                           {bill ? (
                             <>
                               <dt className="text-muted">
-                                {t("dashboard.forecast", { year: thisYear })}
+                                {t("dashboard.forecast", {
+                                  year: periodLabel(billYear, startMonth),
+                                })}
                               </dt>
                               <dd className="text-right tabular-nums">
                                 {formatNumber(locale, bill.consumption, 0)}{" "}

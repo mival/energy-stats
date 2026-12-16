@@ -121,6 +121,7 @@ const meterSchema = z.object({
   position: z.coerce.number().int().min(0).max(1000),
   active: z.boolean(),
   dualTariff: z.boolean(),
+  billingStartMonth: z.coerce.number().int().min(1).max(12).optional(),
 });
 
 function meterFields(formData: FormData) {
@@ -136,6 +137,7 @@ function meterFields(formData: FormData) {
     position: String(formData.get("position") || "0"),
     active: formData.get("active") === "on",
     dualTariff: formData.get("dualTariff") === "on",
+    billingStartMonth: formData.get("billingStartMonth") ?? undefined,
   };
 }
 

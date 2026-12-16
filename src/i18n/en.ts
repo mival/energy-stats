@@ -135,6 +135,11 @@ export const en: Record<MessageKey, string> = {
   "meter.editMeter": "Edit meter {name}",
   "places.settingsOf": "Settings of place {name}",
   "meter.settingsOf": "Settings of meter {name}",
+  "meter.billingStart": "Billing year starts in",
+  "meter.billingStartHint":
+    "As on the bill of the supplier. January = calendar year.",
+  "costs.billNotePeriod":
+    "Billing years from {month}. The app estimates months without data from last year or from the average.",
   "tariff.high": "HT",
   "tariff.low": "LT",
   "meter.dualTariff": "Two-tariff meter (high and low tariff)",

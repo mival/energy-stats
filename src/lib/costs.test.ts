@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { MonthConsumption } from "./consumption";
-import { activeAt, estimateYear, monthCost, yearBill } from "./costs";
+import {
+  activeAt,
+  estimateYear,
+  monthCost,
+  periodLabel,
+  periodStartYear,
+  yearBill,
+} from "./costs";
 
 const m = (
   year: number,
@@ -42,8 +49,16 @@ describe("estimateYear", () => {
       m(2026, 1, 30, false),
     ];
     const est = estimateYear(2026, months);
-    expect(est?.[0]).toEqual({ month: 0, consumption: 120, basis: "actual" });
-    expect(est?.[1]).toEqual({ month: 1, consumption: 100, basis: "lastYear" });
+    expect(est?.[0]).toMatchObject({
+      month: 0,
+      consumption: 120,
+      basis: "actual",
+    });
+    expect(est?.[1]).toMatchObject({
+      month: 1,
+      consumption: 100,
+      basis: "lastYear",
+    });
     expect(est?.[11].basis).toBe("average");
   });
 
@@ -62,7 +77,7 @@ describe("yearBill", () => {
       { validFrom: "2025-07-01", perMonth: 400 },
     ];
     const bill = yearBill(2025, fullYear(2025, 100), prices, advances);
-    expect(bill).toEqual({
+    expect(bill).toMatchObject({
       year: 2025,
       consumption: 1200,
       cost: 3600,
@@ -101,5 +116,25 @@ describe("yearBill with two tariffs", () => {
     );
     expect(bill?.consumption).toBe(1800);
     expect(bill?.cost).toBe(12 * (50 * 4 + 100 * 2));
+  });
+});
+
+describe("billing year", () => {
+  it("names and finds the billing year", () => {
+    expect(periodLabel(2025, 0)).toBe("2025");
+    expect(periodLabel(2025, 6)).toBe("2025/26");
+    expect(periodStartYear(new Date(2026, 2, 5), 6)).toBe(2025);
+    expect(periodStartYear(new Date(2026, 8, 5), 6)).toBe(2026);
+  });
+  it("bills the months from the start month", () => {
+    const prices = [
+      { validFrom: "2024-01-01", unitPrice: 1, fixedPerMonth: 0 },
+    ];
+    const months = [...fullYear(2025, 10), ...fullYear(2026, 20)];
+    const bill = yearBill(2025, months, prices, [], undefined, 6);
+    // July to December 2025 (6 × 10) and January to June 2026 (6 × 20).
+    expect(bill?.consumption).toBe(180);
+    expect(bill?.actualMonths).toBe(12);
+    expect(bill?.startMonth).toBe(6);
   });
 });

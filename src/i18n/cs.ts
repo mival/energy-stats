@@ -133,6 +133,11 @@ export const cs = {
   "meter.editMeter": "Upravit měřič {name}",
   "places.settingsOf": "Nastavení místa {name}",
   "meter.settingsOf": "Nastavení měřiče {name}",
+  "meter.billingStart": "Fakturační rok začíná v měsíci",
+  "meter.billingStartHint":
+    "Podle vyúčtování dodavatele. Leden = kalendářní rok.",
+  "costs.billNotePeriod":
+    "Fakturační roky od měsíce {month}. Měsíce bez údajů jsou odhadnuté podle loňska nebo podle průměru.",
   "tariff.high": "VT",
   "tariff.low": "NT",
   "meter.dualTariff": "Dvoutarifní elektroměr (VT a NT)",

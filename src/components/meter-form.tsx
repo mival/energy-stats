@@ -10,11 +10,14 @@ export function MeterForm({
   action,
   hidden,
   meter,
+  monthNames,
 }: {
   t: Translate;
   action: (formData: FormData) => Promise<void>;
   hidden: Record<string, string | number>;
   meter?: Meter;
+  /** Month names, January first. With them the form shows the start of the billing year. */
+  monthNames?: string[];
 }) {
   return (
     <form action={action} className="grid gap-3 sm:grid-cols-2">
@@ -74,6 +77,23 @@ export function MeterForm({
           defaultValue={meter?.position ?? 0}
         />
       </Field>
+      {monthNames ? (
+        <Field
+          label={t("meter.billingStart")}
+          hint={t("meter.billingStartHint")}
+        >
+          <Select
+            name="billingStartMonth"
+            defaultValue={meter?.billingStartMonth ?? 1}
+          >
+            {monthNames.map((name, i) => (
+              <option key={name} value={i + 1}>
+                {name}
+              </option>
+            ))}
+          </Select>
+        </Field>
+      ) : null}
       <label className="flex items-center gap-2 text-sm self-end pb-2">
         <input
           type="checkbox"

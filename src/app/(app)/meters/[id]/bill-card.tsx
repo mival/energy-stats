@@ -1,7 +1,7 @@
 import { Card, TableScroll } from "@/components/ui";
 import type { Translate } from "@/i18n";
 import type { MonthConsumption } from "@/lib/consumption";
-import { yearBill } from "@/lib/costs";
+import { periodLabel, periodStartYear, yearBill } from "@/lib/costs";
 import type { AdvancePayment, Meter, MeterPrice } from "@/server/db/schema";
 
 /** The yearly bill of one meter: cost, advance payments and the difference. Read only. */
@@ -14,6 +14,7 @@ export function BillCard({
   advances,
   money,
   number,
+  startMonthName,
 }: {
   t: Translate;
   meter: Meter;
@@ -24,25 +25,38 @@ export function BillCard({
   advances: AdvancePayment[];
   money: (n: number) => string;
   number: (n: number) => string;
+  /** Name of the first month of the billing year, for the note. */
+  startMonthName: string;
 }) {
-  const years = [...new Set(months.map((m) => m.year))]
-    .sort((a, b) => b - a)
-    .slice(0, 4);
+  const startMonth = meter.billingStartMonth - 1;
+  const current = periodStartYear(new Date(), startMonth);
+  const years = [0, 1, 2, 3].map((i) => current - i);
   if (prices.length === 0 && advances.length === 0) return null;
   const bills = years
     .map((y) =>
-      yearBill(y, split?.high ?? months, prices, advances, split?.low),
+      yearBill(
+        y,
+        split?.high ?? months,
+        prices,
+        advances,
+        split?.low,
+        startMonth,
+      ),
     )
     // A past year without one complete month is only a guess. Do not show it.
     .filter((b) => b !== null)
-    .filter((b) => b.actualMonths > 0 || b.year === new Date().getFullYear());
+    .filter((b) => b.actualMonths > 0 || b.year === current);
 
   return (
     <Card>
       <h2 id="costs" className="mb-1 scroll-mt-4 font-medium">
         {t("costs.bill")}
       </h2>
-      <p className="mb-2 text-sm text-muted">{t("costs.billNote")}</p>
+      <p className="mb-2 text-sm text-muted">
+        {startMonth === 0
+          ? t("costs.billNote")
+          : t("costs.billNotePeriod", { month: startMonthName })}
+      </p>
       {bills.length > 0 ? (
         <TableScroll label={t("costs.bill")}>
           <table className="w-full text-sm tabular-nums">
@@ -69,7 +83,7 @@ export function BillCard({
               {bills.map((b) => (
                 <tr key={b.year}>
                   <th scope="row" className="py-1 pr-4 text-left font-normal">
-                    {b.year}
+                    {periodLabel(b.year, b.startMonth)}
                     {b.actualMonths < 12 ? (
                       <div className="text-xs text-muted">
                         {t("costs.estimate", { n: b.actualMonths })}

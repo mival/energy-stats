@@ -343,6 +343,9 @@ export default async function MeterPage({
                 }
               : undefined
           }
+          startMonthName={new Intl.DateTimeFormat(tag, {
+            month: "long",
+          }).format(new Date(2026, meter.billingStartMonth - 1, 1))}
           money={(n) => currency.format(n)}
           number={(n) => fmt(n, 0)}
         />

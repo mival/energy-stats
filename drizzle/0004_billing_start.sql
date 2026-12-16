@@ -1,0 +1,1 @@
+ALTER TABLE "meters" ADD COLUMN "billing_start_month" integer DEFAULT 1 NOT NULL;

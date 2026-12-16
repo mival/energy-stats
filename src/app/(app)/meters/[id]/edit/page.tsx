@@ -67,6 +67,11 @@ export default async function EditMeterPage({
             action={updateMeter}
             hidden={{ meterId: meter.id }}
             meter={meter}
+            monthNames={Array.from({ length: 12 }, (_, i) =>
+              new Intl.DateTimeFormat(tag, { month: "long" }).format(
+                new Date(2026, i, 1),
+              ),
+            )}
           />
         </Card>
 
