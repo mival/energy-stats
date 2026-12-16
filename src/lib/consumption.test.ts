@@ -4,8 +4,10 @@ import {
   daysUntilReading,
   intervals,
   lastCompleteMonths,
+  lowRegister,
   monthly,
   type ReadingPoint,
+  totalRegister,
   yearOverYear,
 } from "./consumption";
 
@@ -168,5 +170,30 @@ describe("daysUntilReading", () => {
   it("is due without readings and off with interval 0", () => {
     expect(daysUntilReading(null, 30, now)).toBe(0);
     expect(daysUntilReading(null, 0, now)).toBeNull();
+  });
+});
+
+describe("two-tariff registers", () => {
+  const points = [
+    r("2026-01-01", 100, { valueLow: 50 }),
+    r("2026-02-01", 130, { valueLow: 90 }),
+  ];
+  it("adds VT and NT for the consumption", () => {
+    expect(intervals(totalRegister(points))[0].consumption).toBe(70);
+  });
+  it("keeps the NT register alone", () => {
+    expect(intervals(lowRegister(points))[0].consumption).toBe(40);
+    expect(lowRegister([r("2026-01-01", 1)])).toEqual([]);
+  });
+  it("adds the final values of an old meter", () => {
+    const replaced = r("2026-03-01", 2, {
+      valueLow: 1,
+      type: "replacement",
+      oldMeterFinalValue: 160,
+      oldMeterFinalValueLow: 120,
+    });
+    expect(intervals(totalRegister([...points, replaced]))[1].consumption).toBe(
+      60,
+    );
   });
 });

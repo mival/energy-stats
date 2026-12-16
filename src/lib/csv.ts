@@ -1,5 +1,7 @@
 // CSV import and export of readings.
-// Short format: date, value, note. Export format: date, value, type, old_meter_final_value, source, note.
+// Short format: date, value, note.
+// Export format: date, value, type, old_meter_final_value, source, note, value_low, old_meter_final_value_low.
+// The last two columns are the low tariff (NT) of a two-tariff meter. They are empty for other meters.
 
 export type CsvRow = {
   readAt: Date;
@@ -7,6 +9,8 @@ export type CsvRow = {
   type: "regular" | "replacement";
   oldMeterFinalValue: number | null;
   note: string | null;
+  valueLow: number | null;
+  oldMeterFinalValueLow: number | null;
 };
 
 function parseNumber(text: string) {
@@ -78,18 +82,33 @@ export function parseCsv(text: string): CsvRow[] | null {
       full && fields[2] === "replacement" ? "replacement" : "regular";
     const oldText = full ? fields[3] : "";
     const oldMeterFinalValue = oldText ? parseNumber(oldText) : null;
+    const lowText = full ? (fields[6] ?? "") : "";
+    const oldLowText = full ? (fields[7] ?? "") : "";
+    const valueLow = lowText ? parseNumber(lowText) : null;
+    const oldMeterFinalValueLow = oldLowText ? parseNumber(oldLowText) : null;
     const readAt = parseDate(dateText);
     const value = parseNumber(valueText);
+    const bad = (n: number | null) => n !== null && !Number.isFinite(n);
     if (
       !readAt ||
       valueText === "" ||
       !Number.isFinite(value) ||
-      (oldMeterFinalValue !== null && !Number.isFinite(oldMeterFinalValue))
+      bad(oldMeterFinalValue) ||
+      bad(valueLow) ||
+      bad(oldMeterFinalValueLow)
     ) {
       if (index === 0) continue;
       return null;
     }
-    rows.push({ readAt, value, type, oldMeterFinalValue, note });
+    rows.push({
+      readAt,
+      value,
+      type,
+      oldMeterFinalValue,
+      note,
+      valueLow,
+      oldMeterFinalValueLow,
+    });
   }
   return rows;
 }
@@ -106,10 +125,14 @@ export function toCsv(
     oldMeterFinalValue: number | null;
     source: string;
     note: string | null;
+    valueLow?: number | null;
+    oldMeterFinalValueLow?: number | null;
   }[],
 ) {
   const pad = (n: number) => String(n).padStart(2, "0");
-  const lines = ["date;value;type;old_meter_final_value;source;note"];
+  const lines = [
+    "date;value;type;old_meter_final_value;source;note;value_low;old_meter_final_value_low",
+  ];
   for (const r of rows) {
     const d = r.readAt;
     const date = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -121,6 +144,8 @@ export function toCsv(
         r.oldMeterFinalValue?.toString() ?? "",
         r.source,
         quote(r.note ?? ""),
+        r.valueLow?.toString() ?? "",
+        r.oldMeterFinalValueLow?.toString() ?? "",
       ].join(";"),
     );
   }

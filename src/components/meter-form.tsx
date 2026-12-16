@@ -74,6 +74,14 @@ export function MeterForm({
           defaultValue={meter?.position ?? 0}
         />
       </Field>
+      <label className="flex items-center gap-2 text-sm self-end pb-2">
+        <input
+          type="checkbox"
+          name="dualTariff"
+          defaultChecked={meter?.dualTariff ?? false}
+        />
+        {t("meter.dualTariff")}
+      </label>
       {meter ? (
         <label className="flex items-center gap-2 text-sm self-end pb-2">
           <input type="checkbox" name="active" defaultChecked={meter.active} />

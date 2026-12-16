@@ -8,6 +8,9 @@ export type EditLabels = Record<
   | "readAt"
   | "value"
   | "replacement"
+  | "valueHigh"
+  | "valueLow"
+  | "oldFinalLow"
   | "oldFinal"
   | "newStart"
   | "note"
@@ -19,16 +22,20 @@ export type EditLabels = Record<
 export function EditReadingForm({
   readingId,
   unit,
+  dualTariff,
   defaults,
   labels,
 }: {
   readingId: number;
   unit: string;
+  dualTariff: boolean;
   defaults: {
     readAt: string;
     value: string;
     replacement: boolean;
     oldFinal: string;
+    valueLow: string;
+    oldFinalLow: string;
     note: string;
   };
   labels: EditLabels;
@@ -77,8 +84,18 @@ export function EditReadingForm({
           />
         </Field>
       ) : null}
+      {replacement && dualTariff ? (
+        <Field label={`${labels.oldFinalLow} (${unit})`}>
+          <Input
+            name="oldFinalLow"
+            inputMode="decimal"
+            required
+            defaultValue={defaults.oldFinalLow}
+          />
+        </Field>
+      ) : null}
       <Field
-        label={`${replacement ? labels.newStart : labels.value} (${unit})`}
+        label={`${replacement ? labels.newStart : dualTariff ? labels.valueHigh : labels.value} (${unit})`}
       >
         <Input
           name="value"
@@ -88,6 +105,17 @@ export function EditReadingForm({
           defaultValue={defaults.value}
         />
       </Field>
+      {dualTariff ? (
+        <Field label={`${labels.valueLow} (${unit})`}>
+          <Input
+            name="valueLow"
+            inputMode="decimal"
+            required
+            className="text-lg tabular-nums"
+            defaultValue={defaults.valueLow}
+          />
+        </Field>
+      ) : null}
       <Field label={labels.note}>
         <Input name="note" defaultValue={defaults.note} />
       </Field>

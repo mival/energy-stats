@@ -9,6 +9,7 @@ export function BillCard({
   t,
   meter,
   months,
+  split,
   prices,
   advances,
   money,
@@ -17,6 +18,8 @@ export function BillCard({
   t: Translate;
   meter: Meter;
   months: MonthConsumption[];
+  /** VT and NT months of a two-tariff meter. The bill prices them apart. */
+  split?: { high: MonthConsumption[]; low: MonthConsumption[] };
   prices: MeterPrice[];
   advances: AdvancePayment[];
   money: (n: number) => string;
@@ -27,7 +30,9 @@ export function BillCard({
     .slice(0, 4);
   if (prices.length === 0 && advances.length === 0) return null;
   const bills = years
-    .map((y) => yearBill(y, months, prices, advances))
+    .map((y) =>
+      yearBill(y, split?.high ?? months, prices, advances, split?.low),
+    )
     // A past year without one complete month is only a guess. Do not show it.
     .filter((b) => b !== null)
     .filter((b) => b.actualMonths > 0 || b.year === new Date().getFullYear());

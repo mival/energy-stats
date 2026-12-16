@@ -28,6 +28,10 @@ export async function addPrice(formData: FormData) {
   const meter = await meterForUser(user, parseId(formData.get("meterId")));
   const validFrom = day(formData);
   const unitPrice = amount(formData, "unitPrice");
+  // Empty NT price = the same price as VT.
+  const unitPriceLow = formData.get("unitPriceLow")
+    ? amount(formData, "unitPriceLow")
+    : null;
   const fixed = formData.get("fixedPerMonth")
     ? amount(formData, "fixedPerMonth")
     : 0;
@@ -36,10 +40,16 @@ export async function addPrice(formData: FormData) {
   }
   await db()
     .insert(meterPrices)
-    .values({ meterId: meter.id, validFrom, unitPrice, fixedPerMonth: fixed })
+    .values({
+      meterId: meter.id,
+      validFrom,
+      unitPrice,
+      unitPriceLow,
+      fixedPerMonth: fixed,
+    })
     .onConflictDoUpdate({
       target: [meterPrices.meterId, meterPrices.validFrom],
-      set: { unitPrice, fixedPerMonth: fixed },
+      set: { unitPrice, unitPriceLow, fixedPerMonth: fixed },
     });
   revalidatePath("/", "layout");
   redirect(`/meters/${meter.id}/edit?saved=1#costs`);
@@ -118,6 +128,8 @@ export async function importCsv(formData: FormData) {
           value: r.value,
           type: r.type,
           oldMeterFinalValue: r.oldMeterFinalValue,
+          valueLow: r.valueLow,
+          oldMeterFinalValueLow: r.oldMeterFinalValueLow,
           note: r.note,
           source: "import" as const,
           createdById: user.id,

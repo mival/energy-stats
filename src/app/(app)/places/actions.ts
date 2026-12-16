@@ -120,6 +120,7 @@ const meterSchema = z.object({
   hassEntityId: optionalText,
   position: z.coerce.number().int().min(0).max(1000),
   active: z.boolean(),
+  dualTariff: z.boolean(),
 });
 
 function meterFields(formData: FormData) {
@@ -134,6 +135,7 @@ function meterFields(formData: FormData) {
     ]),
     position: String(formData.get("position") || "0"),
     active: formData.get("active") === "on",
+    dualTariff: formData.get("dualTariff") === "on",
   };
 }
 

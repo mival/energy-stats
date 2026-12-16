@@ -5,7 +5,49 @@ export type ReadingPoint = {
   value: number;
   type: "regular" | "replacement";
   oldMeterFinalValue: number | null;
+  /** Low tariff (NT) register of a two-tariff meter. Then "value" is the high tariff (VT). */
+  valueLow?: number | null;
+  oldMeterFinalValueLow?: number | null;
 };
+
+/** The high tariff (VT) register only. For a one-tariff meter it is the same as the input. */
+export function highRegister(points: ReadingPoint[]): ReadingPoint[] {
+  return points.map(({ readAt, value, type, oldMeterFinalValue }) => ({
+    readAt,
+    value,
+    type,
+    oldMeterFinalValue,
+  }));
+}
+
+/** The low tariff (NT) register. Readings without an NT value are not in it. */
+export function lowRegister(points: ReadingPoint[]): ReadingPoint[] {
+  return points
+    .filter((p) => p.valueLow !== null && p.valueLow !== undefined)
+    .map((p) => ({
+      readAt: p.readAt,
+      value: p.valueLow ?? 0,
+      type: p.type,
+      oldMeterFinalValue:
+        p.type === "replacement" ? (p.oldMeterFinalValueLow ?? null) : null,
+    }));
+}
+
+/**
+ * VT + NT as one register. All consumption values (intervals, months, trend) use it.
+ * For a one-tariff meter it is the same as the input.
+ */
+export function totalRegister(points: ReadingPoint[]): ReadingPoint[] {
+  return points.map((p) => ({
+    readAt: p.readAt,
+    value: p.value + (p.valueLow ?? 0),
+    type: p.type,
+    oldMeterFinalValue:
+      p.oldMeterFinalValue === null
+        ? null
+        : p.oldMeterFinalValue + (p.oldMeterFinalValueLow ?? 0),
+  }));
+}
 
 export type Interval = {
   from: Date;
@@ -224,4 +266,15 @@ export function checkNewValue(
 
 function round(n: number) {
   return Math.round(n * 10000) / 10000;
+}
+
+/** Checks a new reading on each register: VT (or the only one) and NT. */
+export function checkNewReading(
+  existing: ReadingPoint[],
+  point: ReadingPoint,
+): ValueProblem | null {
+  const high = checkNewValue(highRegister(existing), highRegister([point])[0]);
+  if (high) return high;
+  const low = lowRegister([point])[0];
+  return low ? checkNewValue(lowRegister(existing), low) : null;
 }

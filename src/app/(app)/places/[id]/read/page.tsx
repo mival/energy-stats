@@ -27,11 +27,15 @@ export default async function ReadPage({
       kindLabel: t(`kind.${m.kind}`),
       unit: m.unit,
       decimals: m.decimals,
+      dualTariff: m.dualTariff,
       lastValue: last ? last.value : null,
       lastAt: last ? last.readAt.getTime() : null,
       lastText: last
         ? t("reading.last", {
-            value: `${formatNumber(locale, last.value)} ${m.unit}`,
+            value:
+              last.valueLow !== null && last.valueLow !== undefined
+                ? `${t("tariff.high")} ${formatNumber(locale, last.value)} · ${t("tariff.low")} ${formatNumber(locale, last.valueLow)} ${m.unit}`
+                : `${formatNumber(locale, last.value)} ${m.unit}`,
             date: formatDate(locale, last.readAt),
           })
         : null,
@@ -70,6 +74,9 @@ export default async function ReadPage({
             newStart: t("reading.newStart"),
             force: t("reading.force"),
             since: t("reading.since"),
+            valueHigh: t("reading.valueHigh"),
+            valueLow: t("reading.valueLow"),
+            oldFinalLow: t("reading.oldFinalLow"),
             lower: t("reading.lower"),
             addNote: t("reading.addNote"),
             save: t("common.save"),

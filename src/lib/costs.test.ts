@@ -81,3 +81,25 @@ describe("yearBill", () => {
     expect(bill?.balance).toBeNull();
   });
 });
+
+describe("yearBill with two tariffs", () => {
+  it("uses the low tariff price for the NT register", () => {
+    const prices = [
+      {
+        validFrom: "2025-01-01",
+        unitPrice: 4,
+        unitPriceLow: 2,
+        fixedPerMonth: 0,
+      },
+    ];
+    const bill = yearBill(
+      2025,
+      fullYear(2025, 50),
+      prices,
+      [],
+      fullYear(2025, 100),
+    );
+    expect(bill?.consumption).toBe(1800);
+    expect(bill?.cost).toBe(12 * (50 * 4 + 100 * 2));
+  });
+});

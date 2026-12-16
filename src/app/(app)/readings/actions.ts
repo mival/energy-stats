@@ -4,7 +4,7 @@ import { and, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { getT } from "@/i18n/server";
-import { checkNewValue, type ReadingPoint } from "@/lib/consumption";
+import { checkNewReading, type ReadingPoint } from "@/lib/consumption";
 import { parseTypedNumber } from "@/lib/numbers";
 import { problemMessage } from "@/lib/problem-messages";
 import { requireUser } from "@/server/auth/session";
@@ -30,12 +30,25 @@ export async function updateReading(
   const oldFinal = replacement
     ? parseTypedNumber(formData.get("oldFinal"))
     : null;
+  // A two-tariff meter has an NT value too.
+  const valueLow = meter.dualTariff
+    ? parseTypedNumber(formData.get("valueLow"))
+    : null;
+  const oldFinalLow =
+    meter.dualTariff && replacement
+      ? parseTypedNumber(formData.get("oldFinalLow"))
+      : null;
   if (
     Number.isNaN(readAt.getTime()) ||
     value === null ||
     Number.isNaN(value) ||
     value < 0 ||
-    (replacement && (oldFinal === null || Number.isNaN(oldFinal)))
+    (replacement && (oldFinal === null || Number.isNaN(oldFinal))) ||
+    (meter.dualTariff &&
+      (valueLow === null ||
+        Number.isNaN(valueLow) ||
+        valueLow < 0 ||
+        (replacement && (oldFinalLow === null || Number.isNaN(oldFinalLow)))))
   ) {
     return { message: t("validation.invalid") };
   }
@@ -45,6 +58,8 @@ export async function updateReading(
       value: readings.value,
       type: readings.type,
       oldMeterFinalValue: readings.oldMeterFinalValue,
+      valueLow: readings.valueLow,
+      oldMeterFinalValueLow: readings.oldMeterFinalValueLow,
     })
     .from(readings)
     .where(and(eq(readings.meterId, meter.id), ne(readings.id, reading.id)));
@@ -56,8 +71,10 @@ export async function updateReading(
     value,
     type: replacement ? "replacement" : "regular",
     oldMeterFinalValue: oldFinal,
+    valueLow,
+    oldMeterFinalValueLow: oldFinalLow,
   };
-  const problem = checkNewValue(others, point);
+  const problem = checkNewReading(others, point);
   if (problem && formData.get("force") !== "on") {
     return { message: t(problemMessage[problem]) };
   }
@@ -69,6 +86,8 @@ export async function updateReading(
       value,
       type: point.type,
       oldMeterFinalValue: oldFinal,
+      valueLow,
+      oldMeterFinalValueLow: oldFinalLow,
       note,
     })
     .where(eq(readings.id, reading.id));

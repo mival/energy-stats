@@ -19,6 +19,7 @@ export type FormMeter = {
   kindLabel: string;
   unit: string;
   decimals: number;
+  dualTariff: boolean;
   lastValue: number | null;
   /** Time of the last reading in ms, for the live difference. */
   lastAt: number | null;
@@ -39,6 +40,9 @@ export type FormLabels = Record<
   | "newStart"
   | "force"
   | "since"
+  | "valueHigh"
+  | "valueLow"
+  | "oldFinalLow"
   | "lower"
   | "addNote"
   | "save",
@@ -221,8 +225,17 @@ function MeterInput({
             <Input name={`oldFinal_${meter.id}`} inputMode="decimal" required />
           </Field>
         ) : null}
+        {replacement && meter.dualTariff ? (
+          <Field label={`${labels.oldFinalLow} (${meter.unit})`}>
+            <Input
+              name={`oldFinalLow_${meter.id}`}
+              inputMode="decimal"
+              required
+            />
+          </Field>
+        ) : null}
         <Field
-          label={`${replacement ? labels.newStart : labels.value} (${meter.unit})`}
+          label={`${replacement ? labels.newStart : meter.dualTariff ? labels.valueHigh : labels.value} (${meter.unit})`}
         >
           <Input
             ref={valueRef}
@@ -242,6 +255,17 @@ function MeterInput({
           >
             {delta.text}
           </p>
+        ) : null}
+        {meter.dualTariff ? (
+          <Field label={`${labels.valueLow} (${meter.unit})`}>
+            <Input
+              name={`valueLow_${meter.id}`}
+              inputMode="decimal"
+              autoComplete="off"
+              pattern="[0-9 ]*[.,]?[0-9]*"
+              className="text-lg tabular-nums"
+            />
+          </Field>
         ) : null}
         <div className="flex flex-wrap items-center gap-3">
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md border border-accent px-4 py-2 font-medium text-accent hover:bg-background has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent">

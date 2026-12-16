@@ -61,8 +61,12 @@ export function PricesCard({
                   className="flex flex-wrap items-center justify-between gap-2 py-1"
                 >
                   <span className="tabular-nums">
-                    {formatDay(p.validFrom)}: {unitMoney(p.unitPrice)}/
-                    {meter.unit}
+                    {formatDay(p.validFrom)}:{" "}
+                    {meter.dualTariff ? `${t("tariff.high")} ` : ""}
+                    {unitMoney(p.unitPrice)}/{meter.unit}
+                    {meter.dualTariff && p.unitPriceLow !== null
+                      ? `, ${t("tariff.low")} ${unitMoney(p.unitPriceLow)}/${meter.unit}`
+                      : ""}
                     {p.fixedPerMonth > 0 ? ` + ${money(p.fixedPerMonth)}` : ""}
                   </span>
                   <form action={deletePrice}>
@@ -92,6 +96,15 @@ export function PricesCard({
                 required
               />
             </Field>
+            {meter.dualTariff ? (
+              <Field label={t("costs.unitPriceLow", { unit: meter.unit })}>
+                <Input
+                  name="unitPriceLow"
+                  inputMode="decimal"
+                  pattern="[0-9 ]*[.,]?[0-9]*"
+                />
+              </Field>
+            ) : null}
             <Field label={t("costs.fixedPerMonth")}>
               <Input
                 name="fixedPerMonth"

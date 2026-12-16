@@ -6,9 +6,12 @@ import { formatDate, formatNumber, intlLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
 import {
   daysUntilReading,
+  highRegister,
   intervals,
   lastCompleteMonths,
+  lowRegister,
   monthly,
+  totalRegister,
   yearOverYear,
 } from "@/lib/consumption";
 import { yearBill } from "@/lib/costs";
@@ -82,15 +85,23 @@ export default async function DashboardPage() {
                   const pair = latest.get(meter.id) ?? [];
                   const last = pair[0];
                   const interval =
-                    pair.length === 2 ? intervals(pair)[0] : undefined;
-                  const months = monthly(points.get(meter.id) ?? []);
+                    pair.length === 2
+                      ? intervals(totalRegister(pair))[0]
+                      : undefined;
+                  const meterPoints = points.get(meter.id) ?? [];
+                  const months = monthly(totalRegister(meterPoints));
                   const trend = lastCompleteMonths(months);
                   const yoy = yearOverYear(months);
                   const bill = yearBill(
                     thisYear,
-                    months,
+                    meter.dualTariff
+                      ? monthly(highRegister(meterPoints))
+                      : months,
                     costs.prices.get(meter.id) ?? [],
                     costs.advances.get(meter.id) ?? [],
+                    meter.dualTariff
+                      ? monthly(lowRegister(meterPoints))
+                      : undefined,
                   );
                   const money = new Intl.NumberFormat(tag, {
                     style: "currency",
@@ -137,7 +148,11 @@ export default async function DashboardPage() {
                             {t("dashboard.lastReading")}
                           </dt>
                           <dd className="text-right tabular-nums">
-                            {formatNumber(locale, last.value)} {meter.unit}
+                            {last.valueLow !== null &&
+                            last.valueLow !== undefined
+                              ? `${t("tariff.high")} ${formatNumber(locale, last.value)} · ${t("tariff.low")} ${formatNumber(locale, last.valueLow)}`
+                              : formatNumber(locale, last.value)}{" "}
+                            {meter.unit}
                             <br />
                             <span className="text-muted">
                               {formatDate(locale, last.readAt)} ·{" "}

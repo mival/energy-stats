@@ -108,6 +108,8 @@ export const meters = pgTable(
     // Home Assistant entity for the comparison (iteration 2).
     hassEntityId: text(),
     active: boolean().notNull().default(true),
+    // Two-tariff electricity meter: a high (VT) and a low (NT) register.
+    dualTariff: boolean().notNull().default(false),
     position: integer().notNull().default(0),
     ...timestamps,
   },
@@ -126,6 +128,9 @@ export const readings = pgTable(
     type: readingType().notNull().default("regular"),
     // For a replacement: the last value of the old meter. "value" is the first value of the new meter.
     oldMeterFinalValue: numeric({ precision: 16, scale: 4, mode: "number" }),
+    // Low tariff (NT) register of a two-tariff meter. "value" is then the high tariff (VT).
+    valueLow: numeric({ precision: 16, scale: 4, mode: "number" }),
+    oldMeterFinalValueLow: numeric({ precision: 16, scale: 4, mode: "number" }),
     source: readingSource().notNull().default("manual"),
     note: text(),
     createdById: integer().references(() => users.id, { onDelete: "set null" }),
@@ -154,6 +159,8 @@ export const meterPrices = pgTable(
     validFrom: date({ mode: "string" }).notNull(),
     // Price of one unit (kWh, m³), with tax.
     unitPrice: numeric({ precision: 12, scale: 4, mode: "number" }).notNull(),
+    // Price of one unit in the low tariff (NT). Null = the same as unitPrice.
+    unitPriceLow: numeric({ precision: 12, scale: 4, mode: "number" }),
     // Fixed fees for one month, with tax.
     fixedPerMonth: numeric({ precision: 12, scale: 2, mode: "number" })
       .notNull()

@@ -4,6 +4,8 @@ import type { MonthConsumption } from "./consumption";
 export type PriceRow = {
   validFrom: string;
   unitPrice: number;
+  /** Price of one unit in the low tariff (NT). Null = the same as unitPrice. */
+  unitPriceLow?: number | null;
   fixedPerMonth: number;
 };
 
@@ -115,18 +117,27 @@ export function yearBill(
   months: MonthConsumption[],
   prices: PriceRow[],
   advances: AdvanceRow[],
+  /** Months of the low tariff (NT) register of a two-tariff meter. Then `months` is the high tariff (VT). */
+  monthsLow?: MonthConsumption[],
 ): YearBill | null {
   const estimate = estimateYear(year, months);
   if (!estimate) return null;
+  const estimateLow = monthsLow ? estimateYear(year, monthsLow) : null;
   let cost: number | null = 0;
   let advanceSum = 0;
   for (const m of estimate) {
-    const c = monthCost(year, m.month, m.consumption, prices);
+    let c = monthCost(year, m.month, m.consumption, prices);
+    const low = estimateLow?.[m.month].consumption ?? 0;
+    if (c !== null && low > 0) {
+      const price = activeAt(prices, monthStart(year, m.month));
+      c = round2(c + low * (price?.unitPriceLow ?? price?.unitPrice ?? 0));
+    }
     cost = cost === null || c === null ? null : cost + c;
     advanceSum += activeAt(advances, monthStart(year, m.month))?.perMonth ?? 0;
   }
   const consumption = round2(
-    estimate.reduce((sum, m) => sum + m.consumption, 0),
+    estimate.reduce((sum, m) => sum + m.consumption, 0) +
+      (estimateLow ?? []).reduce((sum, m) => sum + m.consumption, 0),
   );
   const total = cost === null ? null : round2(cost);
   return {

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getT } from "@/i18n/server";
-import { checkNewValue, type ReadingPoint } from "@/lib/consumption";
+import { checkNewReading, type ReadingPoint } from "@/lib/consumption";
 import { parseTypedNumber } from "@/lib/numbers";
 import { problemMessage } from "@/lib/problem-messages";
 import { requireUser } from "@/server/auth/session";
@@ -52,10 +52,23 @@ export async function saveReadings(
     const oldFinal = replacement
       ? parseTypedNumber(formData.get(`oldFinal_${meter.id}`))
       : null;
+    // A two-tariff meter needs the NT value too.
+    const valueLow = meter.dualTariff
+      ? parseTypedNumber(formData.get(`valueLow_${meter.id}`))
+      : null;
+    const oldFinalLow =
+      meter.dualTariff && replacement
+        ? parseTypedNumber(formData.get(`oldFinalLow_${meter.id}`))
+        : null;
     if (
       Number.isNaN(value) ||
       value < 0 ||
-      (oldFinal !== null && Number.isNaN(oldFinal))
+      (oldFinal !== null && Number.isNaN(oldFinal)) ||
+      (meter.dualTariff &&
+        (valueLow === null ||
+          Number.isNaN(valueLow) ||
+          valueLow < 0 ||
+          (replacement && (oldFinalLow === null || Number.isNaN(oldFinalLow)))))
     ) {
       warnings[meter.id] = t("validation.invalid");
       continue;
@@ -65,13 +78,15 @@ export async function saveReadings(
       value,
       type: replacement ? "replacement" : "regular",
       oldMeterFinalValue: oldFinal,
+      valueLow,
+      oldMeterFinalValueLow: oldFinalLow,
     };
     const existing = await readingPointsOfMeter(meter.id);
     if (existing.some((p) => p.readAt.getTime() === readAt.getTime())) {
       warnings[meter.id] = t("reading.duplicate");
       continue;
     }
-    const problem = checkNewValue(existing, point);
+    const problem = checkNewReading(existing, point);
     if (problem && !force) {
       warnings[meter.id] = t(problemMessage[problem]);
     }
@@ -114,6 +129,8 @@ export async function saveReadings(
           value: row.point.value,
           type: row.point.type,
           oldMeterFinalValue: row.point.oldMeterFinalValue,
+          valueLow: row.point.valueLow ?? null,
+          oldMeterFinalValueLow: row.point.oldMeterFinalValueLow ?? null,
           source: row.source,
           note: row.note,
           createdById: user.id,

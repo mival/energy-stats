@@ -41,11 +41,14 @@ export default async function ReadingPage({
           <EditReadingForm
             readingId={reading.id}
             unit={meter.unit}
+            dualTariff={meter.dualTariff}
             defaults={{
               readAt: toLocalInput(reading.readAt),
               value: String(reading.value),
               replacement: reading.type === "replacement",
               oldFinal: reading.oldMeterFinalValue?.toString() ?? "",
+              valueLow: reading.valueLow?.toString() ?? "",
+              oldFinalLow: reading.oldMeterFinalValueLow?.toString() ?? "",
               note: reading.note ?? "",
             }}
             labels={{
@@ -53,6 +56,9 @@ export default async function ReadingPage({
               value: t("meter.value"),
               replacement: t("reading.replacement"),
               oldFinal: t("reading.oldFinal"),
+              valueHigh: t("reading.valueHigh"),
+              valueLow: t("reading.valueLow"),
+              oldFinalLow: t("reading.oldFinalLow"),
               newStart: t("reading.newStart"),
               note: t("common.note"),
               force: t("reading.force"),

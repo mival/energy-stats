@@ -10,7 +10,13 @@ import {
 } from "@/components/ui";
 import { formatDate, formatNumber, intlLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
-import { intervals, monthly } from "@/lib/consumption";
+import {
+  highRegister,
+  intervals,
+  lowRegister,
+  monthly,
+  totalRegister,
+} from "@/lib/consumption";
 import { requireUser } from "@/server/auth/session";
 import { meterForUser, parseId, placeForUser } from "@/server/data/access";
 import {
@@ -34,8 +40,8 @@ export default async function MeterPage({
   const place = await placeForUser(user, meter.placeId);
   const { saved, error, imported, all } = await searchParams;
   const rows = await readingsOfMeter(meter.id);
-  const list = intervals(rows);
-  const months = monthly(rows);
+  const list = intervals(totalRegister(rows));
+  const months = monthly(totalRegister(rows));
   const years = [...new Set(months.map((m) => m.year))].sort((a, b) => b - a);
   const tag = intlLocale(locale);
   const monthName = (m: number) =>
@@ -236,7 +242,22 @@ export default async function MeterPage({
                         </Link>
                       </th>
                       <td className="py-1 pr-3 text-right whitespace-nowrap">
-                        {fmt(r.value)}
+                        {r.valueLow !== null ? (
+                          <>
+                            <span className="text-muted">
+                              {t("tariff.high")}
+                            </span>{" "}
+                            {fmt(r.value)}
+                            <div>
+                              <span className="text-muted">
+                                {t("tariff.low")}
+                              </span>{" "}
+                              {fmt(r.valueLow)}
+                            </div>
+                          </>
+                        ) : (
+                          fmt(r.value)
+                        )}
                         {r.type === "replacement" ? (
                           <div className="text-xs text-muted">
                             {t("reading.replacement")}:{" "}
@@ -314,6 +335,14 @@ export default async function MeterPage({
           months={months}
           prices={prices}
           advances={advances}
+          split={
+            meter.dualTariff
+              ? {
+                  high: monthly(highRegister(rows)),
+                  low: monthly(lowRegister(rows)),
+                }
+              : undefined
+          }
           money={(n) => currency.format(n)}
           number={(n) => fmt(n, 0)}
         />

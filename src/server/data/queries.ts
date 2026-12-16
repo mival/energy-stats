@@ -55,6 +55,8 @@ export async function readingsOfMeter(meterId: number) {
       value: readings.value,
       type: readings.type,
       oldMeterFinalValue: readings.oldMeterFinalValue,
+      valueLow: readings.valueLow,
+      oldMeterFinalValueLow: readings.oldMeterFinalValueLow,
       source: readings.source,
       note: readings.note,
       hasPhoto: readingPhotos.readingId,
@@ -75,6 +77,8 @@ export async function latestReadings(meterIds: number[]) {
       value: readings.value,
       type: readings.type,
       oldMeterFinalValue: readings.oldMeterFinalValue,
+      valueLow: readings.valueLow,
+      oldMeterFinalValueLow: readings.oldMeterFinalValueLow,
     })
     .from(readings)
     .where(inArray(readings.meterId, meterIds))
@@ -97,6 +101,8 @@ export async function readingPointsOfMeter(
       value: readings.value,
       type: readings.type,
       oldMeterFinalValue: readings.oldMeterFinalValue,
+      valueLow: readings.valueLow,
+      oldMeterFinalValueLow: readings.oldMeterFinalValueLow,
     })
     .from(readings)
     .where(eq(readings.meterId, meterId))
@@ -116,6 +122,8 @@ export async function readingPointsOfMeters(
       value: readings.value,
       type: readings.type,
       oldMeterFinalValue: readings.oldMeterFinalValue,
+      valueLow: readings.valueLow,
+      oldMeterFinalValueLow: readings.oldMeterFinalValueLow,
     })
     .from(readings)
     .where(inArray(readings.meterId, meterIds))
