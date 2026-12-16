@@ -102,12 +102,38 @@ img {
   block-size: auto;
 }
 
-/* Modern Web Guidance: navbar. The current page has an underline, not only a color. */
+/* Modern Web Guidance: navbar. The current page has a bar and bold text, not only a color. */
 nav a[aria-current="page"] {
   color: var(--accent);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 6px;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* Modern Web Guidance: navbar and menu. The account menu sits below its button.
+   Without anchor positioning it keeps a fixed place below the header. */
+.account-menu {
+  position: fixed;
+  inset: auto;
+  top: 3.25rem;
+  right: 1rem;
+  margin: 0;
+}
+@supports (position-area: block-end) {
+  .account-menu {
+    top: auto;
+    right: auto;
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-inline;
+    margin-block-start: 0.25rem;
+  }
+}
+.account-button:has(+ :popover-open) {
+  background: var(--background);
+}
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
 }
 
 /* Modern Web Guidance: validate-input-after-interaction. Errors show only after the user edits. */
@@ -153,5 +179,6 @@ dialog::backdrop {
 @media (forced-colors: active) {
   nav a[aria-current="page"] {
     color: LinkText;
+    outline: 2px solid LinkText;
   }
 }

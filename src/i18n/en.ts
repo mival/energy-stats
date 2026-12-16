@@ -2,7 +2,6 @@ import type { MessageKey } from "./cs";
 
 export const en: Record<MessageKey, string> = {
   appName: "Energy",
-  "nav.dashboard": "Overview",
   "nav.places": "Places",
   "nav.users": "Users",
   "nav.account": "Account",
@@ -31,7 +30,8 @@ export const en: Record<MessageKey, string> = {
   "kind.gas": "Gas",
   "kind.water": "Water",
   "dashboard.title": "Overview",
-  "dashboard.empty": "You have no place yet. Create one in Places.",
+  "dashboard.empty":
+    "You have no place yet. Create a house or a flat and add its meters.",
   "dashboard.lastReading": "Last reading",
   "dashboard.perDay": "Daily average",
   "dashboard.daysAgo": "{n} days ago",
@@ -117,6 +117,7 @@ export const en: Record<MessageKey, string> = {
   "dashboard.vsLastYear": "{change} against last year",
   "dashboard.trend": "Consumption in the last 12 months",
   "dashboard.forecast": "Estimate {year}",
+  "dashboard.createPlace": "Create a place",
   "places.lastMember": "A place must have at least one member.",
   "places.danger": "Danger zone",
   "meter.showAll": "Show all readings ({n})",

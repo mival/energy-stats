@@ -52,7 +52,10 @@ export default async function DashboardPage() {
     <>
       <PageTitle>{t("dashboard.title")}</PageTitle>
       {places.length === 0 ? (
-        <p className="text-muted">{t("dashboard.empty")}</p>
+        <Card>
+          <p className="mb-3 text-muted">{t("dashboard.empty")}</p>
+          <ButtonLink href="/places">{t("dashboard.createPlace")}</ButtonLink>
+        </Card>
       ) : null}
       <div className="flex flex-col gap-6">
         {places.map((place) => (

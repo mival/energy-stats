@@ -1,6 +1,5 @@
 export const cs = {
   appName: "Energie",
-  "nav.dashboard": "Přehled",
   "nav.places": "Místa",
   "nav.users": "Uživatelé",
   "nav.account": "Účet",
@@ -29,7 +28,8 @@ export const cs = {
   "kind.gas": "Plyn",
   "kind.water": "Voda",
   "dashboard.title": "Přehled",
-  "dashboard.empty": "Zatím nemáte žádné místo. Založte ho v sekci Místa.",
+  "dashboard.empty":
+    "Zatím nemáte žádné místo. Založte dům nebo byt a přidejte k němu měřiče.",
   "dashboard.lastReading": "Poslední odečet",
   "dashboard.perDay": "Průměr za den",
   "dashboard.daysAgo": "před {n} dny",
@@ -115,6 +115,7 @@ export const cs = {
   "dashboard.vsLastYear": "{change} proti loňsku",
   "dashboard.trend": "Spotřeba za posledních 12 měsíců",
   "dashboard.forecast": "Odhad {year}",
+  "dashboard.createPlace": "Založit místo",
   "places.lastMember": "Místo musí mít aspoň jednoho člena.",
   "places.danger": "Nebezpečná zóna",
   "meter.showAll": "Zobrazit všechny odečty ({n})",

@@ -9,6 +9,14 @@ export function Polyfills() {
     if (!("commandForElement" in HTMLButtonElement.prototype)) {
       import("invokers-polyfill");
     }
+    // Popover: the account menu and the tooltips.
+    if (!Object.hasOwn(HTMLElement.prototype, "popover")) {
+      import("@oddbird/popover-polyfill");
+    }
+    // Interest invokers (interestfor) open the tooltips of icon buttons.
+    if (!("interestForElement" in HTMLButtonElement.prototype)) {
+      import("interestfor");
+    }
   }, []);
   return null;
 }
