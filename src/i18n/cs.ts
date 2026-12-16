@@ -114,6 +114,13 @@ export const cs = {
     "Stáhne všechna vaše místa, měřiče, odečty, ceny a zálohy jako soubor JSON.",
   "backup.photos": "Včetně fotek odečtů (větší soubor)",
   "backup.download": "Stáhnout zálohu",
+  "backup.restoreTitle": "Obnovit ze zálohy",
+  "backup.restoreHint":
+    "Vytvoří místa ze souboru zálohy jako nová místa. Stávající data se nemění.",
+  "backup.file": "Soubor zálohy (JSON)",
+  "backup.restore": "Obnovit",
+  "backup.restored": "Obnoveno. Počet míst: {places}, počet odečtů: {readings}.",
+  "backup.restoreError": "Soubor není platná záloha této aplikace.",
   "validation.invalid": "Zkontrolujte zadané údaje.",
   "common.personName": "Jméno",
   "login.tooMany": "Příliš mnoho pokusů. Zkuste to za 15 minut.",

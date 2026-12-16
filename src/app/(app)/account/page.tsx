@@ -16,17 +16,27 @@ export default async function AccountPage({
 }: PageProps<"/account">) {
   const user = await requireUser();
   const { t, locale } = await getT();
-  const { saved, error } = await searchParams;
+  const { saved, error, restored, readings } = await searchParams;
   return (
     <>
       <PageTitle>{t("account.title")}</PageTitle>
       {saved ? <Notice>{t("common.saved")}</Notice> : null}
+      {restored ? (
+        <Notice>
+          {t("backup.restored", {
+            places: String(restored),
+            readings: String(readings ?? 0),
+          })}
+        </Notice>
+      ) : null}
       <Notice kind="warning">
         {error === "password"
           ? t("account.wrongPassword")
-          : error
-            ? t("validation.invalid")
-            : null}
+          : error === "restore"
+            ? t("backup.restoreError")
+            : error
+              ? t("validation.invalid")
+              : null}
       </Notice>
       <p className="mb-4 text-sm text-muted">
         {user.name} · {user.email}
@@ -80,6 +90,24 @@ export default async function AccountPage({
               {t("backup.photos")}
             </label>
             <Button variant="secondary">{t("backup.download")}</Button>
+          </form>
+          <h3 className="mt-5 mb-1 font-medium">{t("backup.restoreTitle")}</h3>
+          <p className="mb-3 text-sm text-muted">{t("backup.restoreHint")}</p>
+          <form
+            action="/api/restore"
+            method="post"
+            encType="multipart/form-data"
+            className="flex flex-wrap items-center gap-3"
+          >
+            <Input
+              type="file"
+              name="file"
+              accept="application/json,.json"
+              required
+              className="flex-1"
+              aria-label={t("backup.file")}
+            />
+            <Button variant="secondary">{t("backup.restore")}</Button>
           </form>
         </Card>
       </div>

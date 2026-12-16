@@ -96,6 +96,7 @@ export async function backupOfUser(user: CurrentUser, withPhotos: boolean) {
           hassEntityId: m.hassEntityId,
           active: m.active,
           dualTariff: m.dualTariff,
+          billingStartMonth: m.billingStartMonth,
           position: m.position,
           readings: readingList
             .filter((r) => r.meterId === m.id)

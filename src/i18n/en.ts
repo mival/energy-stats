@@ -116,6 +116,13 @@ export const en: Record<MessageKey, string> = {
     "Downloads all your places, meters, readings, prices and advance payments as a JSON file.",
   "backup.photos": "Include reading photos (larger file)",
   "backup.download": "Download backup",
+  "backup.restoreTitle": "Restore from a backup",
+  "backup.restoreHint":
+    "Creates the places from the backup file as new places. Existing data does not change.",
+  "backup.file": "Backup file (JSON)",
+  "backup.restore": "Restore",
+  "backup.restored": "Restored. Places: {places}, readings: {readings}.",
+  "backup.restoreError": "The file is not a valid backup of this app.",
   "validation.invalid": "Check the data.",
   "common.personName": "Name",
   "login.tooMany": "Too many attempts. Try again in 15 minutes.",

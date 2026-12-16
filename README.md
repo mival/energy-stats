@@ -20,8 +20,9 @@ The user interface is in Czech (default) and English.
 - Edit and delete readings. A warning shows when a value is much higher than usual.
 - Meter replacement: record the final value of the old meter and the first value of the new meter.
 - Places with more than one member (a household), CSV import and export.
-- A full backup of your data as one JSON file (page Account). The photos are optional.
+- A full backup of your data as one JSON file (page Account), and a restore from it. The photos are optional.
   The backup has your places, meters, readings, prices and advance payments. It does not have users, members or passwords.
+  The restore creates the places of the file as new places. It does not change or delete existing data.
 - Login with email and password. There is no public registration. An admin creates the users.
 
 Planned: a comparison with Home Assistant energy statistics.
