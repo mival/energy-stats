@@ -3,6 +3,7 @@ import { Button, Card, Field, Input, Notice } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { getCurrentUser } from "@/server/auth/session";
 import { login, setGuestLocale } from "./actions";
+import { PasskeyLogin } from "./passkey-login";
 
 export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   if (await getCurrentUser()) redirect("/");
@@ -20,7 +21,12 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
         ) : null}
         <form action={login} className="flex flex-col gap-3">
           <Field label={t("login.email")}>
-            <Input name="email" type="email" autoComplete="username" required />
+            <Input
+              name="email"
+              type="email"
+              autoComplete="username webauthn"
+              required
+            />
           </Field>
           <Field label={t("login.password")}>
             <Input
@@ -32,6 +38,16 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
           </Field>
           <Button>{t("login.submit")}</Button>
         </form>
+        <div className="mt-3">
+          <PasskeyLogin
+            labels={{
+              button: t("passkey.login"),
+              failed: t("passkey.loginFailed"),
+              unknown: t("passkey.unknown"),
+              limit: t("login.tooMany"),
+            }}
+          />
+        </div>
       </Card>
       <form action={setGuestLocale} className="text-center text-sm">
         <input

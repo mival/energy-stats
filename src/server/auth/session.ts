@@ -10,7 +10,7 @@ import { env } from "../env";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-function secureCookies() {
+export function secureCookies() {
   return env().APP_PUBLIC_URL?.startsWith("https://") ?? false;
 }
 

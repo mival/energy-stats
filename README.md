@@ -24,7 +24,8 @@ The user interface is in Czech (default) and English.
 - A full backup of your data as one JSON file (page Account), and a restore from it. The photos are optional.
   The backup has your places, meters, readings, prices and advance payments. It does not have users, members or passwords.
   The restore creates the places of the file as new places. It does not change or delete existing data.
-- Login with email and password. There is no public registration. An admin creates the users.
+- Login with email and password, or with a passkey (fingerprint, face or device PIN). There is no public registration. An admin creates the users.
+  Each user creates and manages the passkeys on the page Account.
 
 Planned: a comparison with Home Assistant energy statistics.
 
@@ -50,18 +51,18 @@ To use PostgreSQL, set `DATABASE_URL=postgres://user:password@host:5432/db`.
 
 ## Environment variables
 
-| Variable                                      | Required      | Description                                                                                                                 |
-| --------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                | yes           | `postgres://…` or `pglite:<folder>`                                                                                         |
-| `APP_PUBLIC_URL`                              | in production | Public URL without a slash at the end. With `https://`, the session cookie gets the `Secure` flag and the `__Host-` prefix. |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | first start   | The migration creates this admin user when the database has no users.                                                       |
-| `ANTHROPIC_API_KEY`                           | no            | Turns on the OCR on the server.                                                                                             |
-| `OCR_MODEL`                                   | no            | Claude model for the OCR. Default: `claude-opus-5-5`. A cheaper option is `claude-haiku-5-5`.                               |
-| `SESSION_TTL_DAYS`                            | no            | Session length in days. Default: 60.                                                                                        |
-| `SMTP_HOST`, `SMTP_FROM`                      | no            | Turn on the email reminders. Example of `SMTP_FROM`: `Energie <energie@example.com>`.                                       |
-| `SMTP_PORT`, `SMTP_SECURE`                    | no            | Default: 587 with STARTTLS. For port 465, set `SMTP_SECURE=true`.                                                           |
-| `SMTP_USER`, `SMTP_PASSWORD`                  | no            | SMTP login, when the server needs one.                                                                                      |
-| `TZ`                                          | no            | Time zone for the monthly values. The Docker image uses `Europe/Prague`.                                                    |
+| Variable                                      | Required      | Description                                                                                                                                          |
+| --------------------------------------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                | yes           | `postgres://…` or `pglite:<folder>`                                                                                                                  |
+| `APP_PUBLIC_URL`                              | in production | Public URL without a slash at the end. With `https://`, the session cookie gets the `Secure` flag and the `__Host-` prefix. Passkeys use its domain. |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | first start   | The migration creates this admin user when the database has no users.                                                                                |
+| `ANTHROPIC_API_KEY`                           | no            | Turns on the OCR on the server.                                                                                                                      |
+| `OCR_MODEL`                                   | no            | Claude model for the OCR. Default: `claude-opus-5-5`. A cheaper option is `claude-haiku-5-5`.                                                        |
+| `SESSION_TTL_DAYS`                            | no            | Session length in days. Default: 60.                                                                                                                 |
+| `SMTP_HOST`, `SMTP_FROM`                      | no            | Turn on the email reminders. Example of `SMTP_FROM`: `Energie <energie@example.com>`.                                                                |
+| `SMTP_PORT`, `SMTP_SECURE`                    | no            | Default: 587 with STARTTLS. For port 465, set `SMTP_SECURE=true`.                                                                                    |
+| `SMTP_USER`, `SMTP_PASSWORD`                  | no            | SMTP login, when the server needs one.                                                                                                               |
+| `TZ`                                          | no            | Time zone for the monthly values. The Docker image uses `Europe/Prague`.                                                                             |
 
 ## Commands
 

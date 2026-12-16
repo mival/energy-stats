@@ -1,10 +1,11 @@
 "use server";
 
 import { sql } from "drizzle-orm";
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n";
 import { LOCALE_COOKIE } from "@/i18n/server";
+import { clientIp } from "@/server/auth/client-ip";
 import { hashPassword, verifyPassword } from "@/server/auth/password";
 import {
   clearFailures,
@@ -17,13 +18,6 @@ import { users } from "@/server/db/schema";
 
 // A hash of a random password. Unknown emails take the same time as a wrong password.
 const dummyHash = hashPassword("dummy-password-for-timing");
-
-/** The client IP. The reverse proxy (Traefik in Dokploy) sets X-Real-Ip. */
-async function clientIp() {
-  const h = await headers();
-  const forwarded = h.get("x-forwarded-for")?.split(",").at(-1)?.trim();
-  return h.get("x-real-ip") ?? forwarded ?? "unknown";
-}
 
 export async function login(formData: FormData) {
   const email = String(formData.get("email") ?? "").trim();

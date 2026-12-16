@@ -48,6 +48,8 @@ export const users = pgTable(
     locale: text().notNull().default("cs"),
     // Email reminders of due readings. They work only when SMTP is set.
     emailReminders: boolean().notNull().default(true),
+    // Random WebAuthn user handle (base64url). The app makes it at the first passkey.
+    passkeyUserId: text().unique(),
     ...timestamps,
   },
   (t) => [uniqueIndex("users_email_unique").on(sql`lower(${t.email})`)],
@@ -228,7 +230,41 @@ export const readingsRelations = relations(readings, ({ one }) => ({
   }),
 }));
 
+// Passkeys (WebAuthn credentials) for login without a password.
+export const passkeys = pgTable(
+  "passkeys",
+  {
+    // Credential ID, base64url.
+    id: text().primaryKey(),
+    userId: integer()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    // COSE public key. Post-quantum keys can have some kilobytes, so the column has no size limit.
+    publicKey: bytea().notNull(),
+    counter: integer().notNull().default(0),
+    deviceType: text().notNull(),
+    backedUp: boolean().notNull(),
+    transports: text().array().notNull().default(sql`'{}'::text[]`),
+    aaguid: text().notNull(),
+    name: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastUsedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [index("passkeys_user_idx").on(t.userId)],
+);
+
+// WebAuthn challenges. Each challenge is valid for one use and for 5 minutes.
+export const authChallenges = pgTable("auth_challenges", {
+  // SHA-256 of the token in the cookie.
+  id: text().primaryKey(),
+  challenge: text().notNull(),
+  // Set for a registration (the user is logged in). Null for a login.
+  userId: integer().references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+});
+
 export type User = typeof users.$inferSelect;
+export type Passkey = typeof passkeys.$inferSelect;
 export type Place = typeof places.$inferSelect;
 export type Meter = typeof meters.$inferSelect;
 export type Reading = typeof readings.$inferSelect;

@@ -19,6 +19,7 @@ import {
   setEmailReminders,
   setLocale,
 } from "./actions";
+import { PasskeysCard } from "./passkeys-card";
 
 export default async function AccountPage({
   searchParams,
@@ -96,6 +97,7 @@ export default async function AccountPage({
             </div>
           </form>
         </Card>
+        <PasskeysCard user={user} t={t} locale={locale} />
         {mail ? (
           <Card>
             <h2 className="mb-1 font-medium">{t("mail.title")}</h2>

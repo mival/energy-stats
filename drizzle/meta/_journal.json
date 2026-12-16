@@ -43,6 +43,13 @@
       "when": 1797427114517,
       "tag": "0005_email_reminders",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797427372350,
+      "tag": "0006_passkeys",
+      "breakpoints": true
     }
   ]
 }

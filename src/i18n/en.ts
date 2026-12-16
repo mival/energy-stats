@@ -138,6 +138,26 @@ export const en: Record<MessageKey, string> = {
   "mail.lastReading": "last reading {date}",
   "mail.noReading": "no reading yet",
   "mail.footer": "You can turn off the reminders on the Account page.",
+  "passkey.title": "Passkeys",
+  "passkey.hint":
+    "Log in with your fingerprint, face or device PIN, without a password.",
+  "passkey.none": "No passkeys yet.",
+  "passkey.add": "Create a passkey",
+  "passkey.added": "The passkey is created.",
+  "passkey.exists":
+    "You already have a passkey for this account in this password manager.",
+  "passkey.failed": "The app could not save the passkey. Try again.",
+  "passkey.created": "created {date}",
+  "passkey.lastUsed": "last used {date}",
+  "passkey.neverUsed": "not used yet",
+  "passkey.rename": "Rename",
+  "passkey.delete": "Delete passkey {name}",
+  "passkey.confirmDelete":
+    "Delete this passkey? You cannot log in with it after this.",
+  "passkey.login": "Log in with a passkey",
+  "passkey.loginFailed": "The login with a passkey failed.",
+  "passkey.unknown":
+    "The app does not know this passkey. Log in with your password and create a new one on the Account page.",
   "validation.invalid": "Check the data.",
   "common.personName": "Name",
   "login.tooMany": "Too many attempts. Try again in 15 minutes.",
