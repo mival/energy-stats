@@ -112,11 +112,15 @@ export function normalizeYears(
   months: MonthConsumption[],
   weather: MonthDegreeDays[],
   model: HeatingModel,
+  /** First month of the billing year. 0 = January. `year` in the result is the start year. */
+  startMonth = 0,
 ): { years: NormalizedYear[]; averageDegreeDays: number } {
+  const period = (m: { year: number; month: number }) =>
+    m.month >= startMonth ? m.year : m.year - 1;
   const byYear = new Map<number, MonthDegreeDays[]>();
   for (const w of weather) {
     if (!w.complete) continue;
-    byYear.set(w.year, [...(byYear.get(w.year) ?? []), w]);
+    byYear.set(period(w), [...(byYear.get(period(w)) ?? []), w]);
   }
   const fullWeather = [...byYear.entries()].filter(([, l]) => l.length === 12);
   if (fullWeather.length === 0) return { years: [], averageDegreeDays: 0 };
@@ -129,7 +133,7 @@ export function normalizeYears(
 
   const years: NormalizedYear[] = [];
   for (const [year, hdd] of yearDegreeDays) {
-    const list = months.filter((m) => m.year === year && m.complete);
+    const list = months.filter((m) => period(m) === year && m.complete);
     if (list.length !== 12) continue;
     const consumption = list.reduce((s, m) => s + m.consumption, 0);
     years.push({

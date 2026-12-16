@@ -166,7 +166,7 @@ export const cs = {
     "Pro přepočet podle počasí zadejte polohu místa v jeho nastavení.",
   "weather.noData": "Údaje o počasí se nepodařilo stáhnout. Zkuste to později.",
   "weather.tooFew":
-    "Na přepočet je málo údajů. Je potřeba aspoň 6 celých měsíců odečtů a celý kalendářní rok.",
+    "Na přepočet je málo údajů. Je potřeba aspoň 6 celých měsíců odečtů a celý fakturační rok.",
   "weather.note":
     "Základ {base} {unit} za den (teplá voda, vaření) a {heating} {unit} na denostupeň vytápění. Průměrná zima má {average} denostupňů.",
   "weather.degreeDays": "Denostupně",

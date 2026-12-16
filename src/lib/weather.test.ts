@@ -78,3 +78,33 @@ describe("fitHeating and normalizeYears", () => {
     expect(fitHeating(months.slice(0, 5), weather)).toBeNull();
   });
 });
+
+describe("normalizeYears with a billing year", () => {
+  it("groups the months from the start month", () => {
+    const months = [];
+    const weather = [];
+    // July 2024 to June 2026: two billing years 2024/25 and 2025/26.
+    for (let i = 0; i < 24; i++) {
+      const year = 2024 + Math.floor((6 + i) / 12);
+      const month = (6 + i) % 12;
+      months.push({ year, month, consumption: 10, complete: true });
+      weather.push({
+        year,
+        month,
+        degreeDays: i < 12 ? 100 : 200,
+        complete: true,
+      });
+    }
+    const model = { basePerDay: 0, perDegreeDay: 0.1, months: 24 };
+    const { years, averageDegreeDays } = normalizeYears(
+      months,
+      weather,
+      model,
+      6,
+    );
+    expect(years.map((y) => y.year)).toEqual([2025, 2024]);
+    expect(averageDegreeDays).toBe(1800);
+    // 2025/26 had 2400 degree days, 600 above the average: 120 - 0.1 * 600.
+    expect(years[0].normalized).toBe(60);
+  });
+});

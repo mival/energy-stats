@@ -170,7 +170,7 @@ export const en: Record<MessageKey, string> = {
   "weather.noData":
     "The app could not download the weather data. Try again later.",
   "weather.tooFew":
-    "There is not enough data. The normalization needs at least 6 complete months of readings and one full calendar year.",
+    "There is not enough data. The normalization needs at least 6 complete months of readings and one full billing year.",
   "weather.note":
     "Base load {base} {unit} a day (hot water, cooking) and {heating} {unit} for each heating degree day. An average winter has {average} degree days.",
   "weather.degreeDays": "Degree days",

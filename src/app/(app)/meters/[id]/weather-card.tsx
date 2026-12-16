@@ -1,6 +1,7 @@
 import { Card, TableScroll } from "@/components/ui";
 import type { Translate } from "@/i18n";
 import type { MonthConsumption } from "@/lib/consumption";
+import { periodLabel } from "@/lib/costs";
 import { fitHeating, monthlyDegreeDays, normalizeYears } from "@/lib/weather";
 import type { Meter, Place } from "@/server/db/schema";
 import { weatherEnabled, weatherOf } from "@/server/weather";
@@ -42,7 +43,9 @@ export async function WeatherCard({
   );
   const weather = monthlyDegreeDays(days);
   const model = fitHeating(months, weather);
-  const result = model ? normalizeYears(months, weather, model) : null;
+  const result = model
+    ? normalizeYears(months, weather, model, meter.billingStartMonth - 1)
+    : null;
 
   return (
     <Card>
@@ -83,7 +86,7 @@ export async function WeatherCard({
                 {result.years.map((y) => (
                   <tr key={y.year}>
                     <th scope="row" className="py-1 pr-4 text-left font-normal">
-                      {y.year}
+                      {periodLabel(y.year, meter.billingStartMonth - 1)}
                     </th>
                     <td className="py-1 pr-4 text-right whitespace-nowrap">
                       {number(y.consumption, 0)} {meter.unit}
