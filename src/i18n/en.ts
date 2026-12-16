@@ -158,6 +158,25 @@ export const en: Record<MessageKey, string> = {
   "passkey.loginFailed": "The login with a passkey failed.",
   "passkey.unknown":
     "The app does not know this passkey. Log in with your password and create a new one on the Account page.",
+  "weather.title": "Weather normalization",
+  "weather.location":
+    "Location for the weather normalization of gas consumption",
+  "weather.latitude": "Latitude",
+  "weather.longitude": "Longitude",
+  "weather.locationHint":
+    "Optional. The app sends the location, rounded to about 1 km, to Open-Meteo and downloads the daily temperatures.",
+  "weather.noLocation":
+    "For the weather normalization, set the location in the place settings.",
+  "weather.noData":
+    "The app could not download the weather data. Try again later.",
+  "weather.tooFew":
+    "There is not enough data. The normalization needs at least 6 complete months of readings and one full calendar year.",
+  "weather.note":
+    "Base load {base} {unit} a day (hot water, cooking) and {heating} {unit} for each heating degree day. An average winter has {average} degree days.",
+  "weather.degreeDays": "Degree days",
+  "weather.normalized": "For an average winter",
+  "weather.source":
+    "Degree days: days with a mean temperature below 13 °C, difference to 20 °C. Temperatures: Open-Meteo.com (CC BY 4.0).",
   "validation.invalid": "Check the data.",
   "common.personName": "Name",
   "login.tooMany": "Too many attempts. Try again in 15 minutes.",

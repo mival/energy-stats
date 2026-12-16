@@ -18,6 +18,7 @@ The user interface is in Czech (default) and English.
 - A reading reminder: each place has an interval in days (default 30, 0 turns it off).
   The overview marks a meter when its reading is due and shows the date of the next reading for the other meters.
   When SMTP is set, the app also sends an email reminder (see "Email reminders").
+- Weather normalization of gas consumption (optional): the consumption of each year for an average winter, from Open-Meteo temperatures.
 - Edit and delete readings. A warning shows when a value is much higher than usual.
 - Meter replacement: record the final value of the old meter and the first value of the new meter.
 - Places with more than one member (a household), CSV import and export.
@@ -62,6 +63,8 @@ To use PostgreSQL, set `DATABASE_URL=postgres://user:password@host:5432/db`.
 | `SMTP_HOST`, `SMTP_FROM`                      | no            | Turn on the email reminders. Example of `SMTP_FROM`: `Energie <energie@example.com>`.                                                                |
 | `SMTP_PORT`, `SMTP_SECURE`                    | no            | Default: 587 with STARTTLS. For port 465, set `SMTP_SECURE=true`.                                                                                    |
 | `SMTP_USER`, `SMTP_PASSWORD`                  | no            | SMTP login, when the server needs one.                                                                                                               |
+| `WEATHER_ENABLED`                             | no            | `1` turns on the weather normalization of gas consumption (see "Weather normalization").                                                             |
+| `OPEN_METEO_API_KEY`                          | no            | Key of the paid Open-Meteo plan. Without it the app uses the free API (for non-commercial use).                                                      |
 | `TZ`                                          | no            | Time zone for the monthly values. The Docker image uses `Europe/Prague`.                                                                             |
 
 ## Commands
@@ -107,6 +110,24 @@ When `SMTP_HOST` and `SMTP_FROM` are set, the server checks the due readings eac
 - Each user can turn off the emails and send a test email on the page Account.
 
 Without SMTP the app sends no email, and the page Account does not show these settings.
+
+## Weather normalization
+
+A cold winter needs more gas than a mild one. The normalization shows the gas consumption of each year for an average winter, so you can compare the years.
+
+1. Set `WEATHER_ENABLED=1`.
+2. Set the latitude and the longitude of the place in its settings.
+3. Open a gas meter. The card "Weather normalization" shows the result.
+
+How it works:
+
+- The server downloads the daily mean temperatures from the [Open-Meteo](https://open-meteo.com) archive. It sends only the location, rounded to 2 decimals (about 1 km).
+- The database keeps the temperatures. The server downloads only the missing days.
+- Heating degree days: for each day with a mean temperature below 13 °C, 20 °C minus the mean temperature.
+- The app fits the monthly consumption as a base load per day plus a part for each degree day.
+- Then it changes each full year to the average degree days of the last 10 years.
+
+The free Open-Meteo API is for non-commercial use. For other use, set `OPEN_METEO_API_KEY`.
 
 ## CSV format
 

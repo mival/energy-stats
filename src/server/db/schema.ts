@@ -77,6 +77,9 @@ export const places = pgTable("places", {
   currency: text().notNull().default("CZK"),
   // Days between readings. The overview marks a meter when its reading is due. 0 = no reminder.
   readingIntervalDays: integer().notNull().default(30),
+  // Location for the weather normalization. Optional, used only with WEATHER_ENABLED.
+  latitude: numeric({ precision: 8, scale: 5, mode: "number" }),
+  longitude: numeric({ precision: 8, scale: 5, mode: "number" }),
   ...timestamps,
 });
 
@@ -262,6 +265,17 @@ export const authChallenges = pgTable("auth_challenges", {
   userId: integer().references(() => users.id, { onDelete: "cascade" }),
   expiresAt: timestamp({ withTimezone: true }).notNull(),
 });
+
+// Cache of daily mean temperatures from Open-Meteo. The location is the rounded "lat,lon".
+export const weatherDays = pgTable(
+  "weather_days",
+  {
+    location: text().notNull(),
+    day: date({ mode: "string" }).notNull(),
+    tempMean: numeric({ precision: 5, scale: 2, mode: "number" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.location, t.day] })],
+);
 
 export type User = typeof users.$inferSelect;
 export type Passkey = typeof passkeys.$inferSelect;

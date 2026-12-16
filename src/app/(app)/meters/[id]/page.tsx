@@ -26,6 +26,7 @@ import {
 } from "@/server/data/queries";
 import { importCsv } from "../actions";
 import { BillCard } from "./bill-card";
+import { WeatherCard } from "./weather-card";
 
 const VISIBLE_ROWS = 12;
 const MONTHS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -329,6 +330,13 @@ export default async function MeterPage({
           </details>
         </Card>
 
+        <WeatherCard
+          t={t}
+          meter={meter}
+          place={place}
+          months={months}
+          number={(n, d) => fmt(n, d)}
+        />
         <BillCard
           t={t}
           meter={meter}

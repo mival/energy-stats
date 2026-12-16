@@ -24,6 +24,13 @@ const schema = z.object({
     .enum(["true", "false"])
     .optional()
     .transform((v) => v === "true"),
+  // Weather normalization of gas consumption with Open-Meteo. Off by default.
+  WEATHER_ENABLED: z
+    .enum(["1", "true", "0", "false"])
+    .optional()
+    .transform((v) => v === "1" || v === "true"),
+  // Optional key of the paid Open-Meteo plan. Without it the app uses the free API.
+  OPEN_METEO_API_KEY: z.string().optional(),
   LOG_LEVEL: z.enum(["debug", "info", "warn", "error"]).default("info"),
 });
 

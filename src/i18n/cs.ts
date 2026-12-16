@@ -156,6 +156,23 @@ export const cs = {
   "passkey.loginFailed": "Přihlášení pomocí passkey se nepodařilo.",
   "passkey.unknown":
     "Tuto passkey aplikace nezná. Přihlaste se heslem a vytvořte novou na stránce Účet.",
+  "weather.title": "Přepočet podle počasí",
+  "weather.location": "Poloha pro přepočet spotřeby plynu podle počasí",
+  "weather.latitude": "Zeměpisná šířka",
+  "weather.longitude": "Zeměpisná délka",
+  "weather.locationHint":
+    "Nepovinné. Aplikace pošle polohu zaokrouhlenou na cca 1 km do služby Open-Meteo a stáhne denní teploty.",
+  "weather.noLocation":
+    "Pro přepočet podle počasí zadejte polohu místa v jeho nastavení.",
+  "weather.noData": "Údaje o počasí se nepodařilo stáhnout. Zkuste to později.",
+  "weather.tooFew":
+    "Na přepočet je málo údajů. Je potřeba aspoň 6 celých měsíců odečtů a celý kalendářní rok.",
+  "weather.note":
+    "Základ {base} {unit} za den (teplá voda, vaření) a {heating} {unit} na denostupeň vytápění. Průměrná zima má {average} denostupňů.",
+  "weather.degreeDays": "Denostupně",
+  "weather.normalized": "Na průměrnou zimu",
+  "weather.source":
+    "Denostupně: dny s průměrnou teplotou pod 13 °C, rozdíl do 20 °C. Teploty: Open-Meteo.com (CC BY 4.0).",
   "validation.invalid": "Zkontrolujte zadané údaje.",
   "common.personName": "Jméno",
   "login.tooMany": "Příliš mnoho pokusů. Zkuste to za 15 minut.",

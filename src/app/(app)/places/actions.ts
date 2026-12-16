@@ -31,6 +31,19 @@ const placeSchema = z.object({
     .regex(/^[A-Z]{3}$/)
     .optional(),
   readingIntervalDays: z.coerce.number().int().min(0).max(366).optional(),
+  // Empty text = no location.
+  latitude: z
+    .union([
+      z.literal("").transform(() => null),
+      z.coerce.number().min(-90).max(90),
+    ])
+    .optional(),
+  longitude: z
+    .union([
+      z.literal("").transform(() => null),
+      z.coerce.number().min(-180).max(180),
+    ])
+    .optional(),
 });
 
 function fields(formData: FormData, names: string[]) {
@@ -59,9 +72,10 @@ export async function createPlace(formData: FormData) {
 export async function updatePlace(formData: FormData) {
   const user = await requireUser();
   const place = await placeForUser(user, parseId(formData.get("placeId")));
-  const data = placeSchema.safeParse(
-    fields(formData, ["name", "address", "currency", "readingIntervalDays"]),
-  );
+  const names = ["name", "address", "currency", "readingIntervalDays"];
+  // The form has the location fields only when the weather is on.
+  if (formData.has("latitude")) names.push("latitude", "longitude");
+  const data = placeSchema.safeParse(fields(formData, names));
   if (!data.success) redirect(`/places/${place.id}?error=invalid`);
   await db().update(places).set(data.data).where(eq(places.id, place.id));
   revalidatePath("/", "layout");

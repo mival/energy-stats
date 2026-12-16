@@ -50,6 +50,13 @@
       "when": 1797427372350,
       "tag": "0006_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797427819799,
+      "tag": "0007_weather",
+      "breakpoints": true
     }
   ]
 }

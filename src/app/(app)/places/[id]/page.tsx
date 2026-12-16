@@ -15,6 +15,7 @@ import { getT } from "@/i18n/server";
 import { requireUser } from "@/server/auth/session";
 import { parseId, placeForUser } from "@/server/data/access";
 import { membersOfPlace, metersOfPlaces } from "@/server/data/queries";
+import { weatherEnabled } from "@/server/weather";
 import {
   addMember,
   createMeter,
@@ -164,6 +165,38 @@ export default async function PlacePage({
                 defaultValue={place.readingIntervalDays}
               />
             </Field>
+            {weatherEnabled() ? (
+              <fieldset className="grid gap-3 sm:grid-cols-2">
+                <legend className="mb-1 text-sm text-muted">
+                  {t("weather.location")}
+                </legend>
+                <Field label={t("weather.latitude")}>
+                  <Input
+                    name="latitude"
+                    type="number"
+                    step="any"
+                    min={-90}
+                    max={90}
+                    placeholder="50.08"
+                    defaultValue={place.latitude ?? ""}
+                  />
+                </Field>
+                <Field label={t("weather.longitude")}>
+                  <Input
+                    name="longitude"
+                    type="number"
+                    step="any"
+                    min={-180}
+                    max={180}
+                    placeholder="14.42"
+                    defaultValue={place.longitude ?? ""}
+                  />
+                </Field>
+                <p className="text-xs text-muted sm:col-span-2">
+                  {t("weather.locationHint")}
+                </p>
+              </fieldset>
+            ) : null}
             <div>
               <Button>{t("common.save")}</Button>
             </div>
