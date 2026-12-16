@@ -217,6 +217,28 @@ export function daysUntilReading(
   return intervalDays - days;
 }
 
+/** Days between two emails about the same due reading. */
+export const REMINDER_REPEAT_DAYS = 7;
+
+/**
+ * True when the app sends an email about the meter now.
+ * The reading must be due. The last email must be from before the last reading, or older than REMINDER_REPEAT_DAYS.
+ */
+export function needsReminder(
+  lastReadAt: Date | null,
+  intervalDays: number,
+  reminderSentAt: Date | null,
+  now: Date,
+): boolean {
+  const due = daysUntilReading(lastReadAt, intervalDays, now);
+  if (due === null || due > 0) return false;
+  if (!reminderSentAt) return true;
+  if (lastReadAt && reminderSentAt < lastReadAt) return true;
+  return (
+    now.getTime() - reminderSentAt.getTime() >= REMINDER_REPEAT_DAYS * DAY_MS
+  );
+}
+
 export type ValueProblem =
   "lower_than_previous" | "higher_than_next" | "much_higher_than_usual";
 

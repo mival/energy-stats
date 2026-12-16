@@ -1,3 +1,4 @@
+import { eq } from "drizzle-orm";
 import {
   Button,
   Card,
@@ -9,18 +10,34 @@ import {
 } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { requireUser } from "@/server/auth/session";
-import { changePassword, setLocale } from "./actions";
+import { db } from "@/server/db/client";
+import { users } from "@/server/db/schema";
+import { mailEnabled } from "@/server/mail";
+import {
+  changePassword,
+  sendTestMail,
+  setEmailReminders,
+  setLocale,
+} from "./actions";
 
 export default async function AccountPage({
   searchParams,
 }: PageProps<"/account">) {
   const user = await requireUser();
   const { t, locale } = await getT();
-  const { saved, error, restored, readings } = await searchParams;
+  const { saved, error, restored, readings, mailSent } = await searchParams;
+  const mail = mailEnabled();
+  const [settings] = mail
+    ? await db()
+        .select({ emailReminders: users.emailReminders })
+        .from(users)
+        .where(eq(users.id, user.id))
+    : [];
   return (
     <>
       <PageTitle>{t("account.title")}</PageTitle>
       {saved ? <Notice>{t("common.saved")}</Notice> : null}
+      {mailSent ? <Notice>{t("mail.testSent")}</Notice> : null}
       {restored ? (
         <Notice>
           {t("backup.restored", {
@@ -34,9 +51,11 @@ export default async function AccountPage({
           ? t("account.wrongPassword")
           : error === "restore"
             ? t("backup.restoreError")
-            : error
-              ? t("validation.invalid")
-              : null}
+            : error === "mail"
+              ? t("mail.error")
+              : error
+                ? t("validation.invalid")
+                : null}
       </Notice>
       <p className="mb-4 text-sm text-muted">
         {user.name} · {user.email}
@@ -77,6 +96,28 @@ export default async function AccountPage({
             </div>
           </form>
         </Card>
+        {mail ? (
+          <Card>
+            <h2 className="mb-1 font-medium">{t("mail.title")}</h2>
+            <form action={setEmailReminders} className="flex flex-col gap-3">
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  name="emailReminders"
+                  defaultChecked={settings?.emailReminders ?? true}
+                />
+                {t("mail.reminders")}
+              </label>
+              <p className="text-sm text-muted">{t("mail.remindersHint")}</p>
+              <div className="flex flex-wrap gap-2">
+                <Button>{t("common.save")}</Button>
+                <Button variant="secondary" formAction={sendTestMail}>
+                  {t("mail.test")}
+                </Button>
+              </div>
+            </form>
+          </Card>
+        ) : null}
         <Card>
           <h2 className="mb-1 font-medium">{t("backup.title")}</h2>
           <p className="mb-3 text-sm text-muted">{t("backup.hint")}</p>

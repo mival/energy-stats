@@ -46,6 +46,8 @@ export const users = pgTable(
     passwordHash: text().notNull(),
     isAdmin: boolean().notNull().default(false),
     locale: text().notNull().default("cs"),
+    // Email reminders of due readings. They work only when SMTP is set.
+    emailReminders: boolean().notNull().default(true),
     ...timestamps,
   },
   (t) => [uniqueIndex("users_email_unique").on(sql`lower(${t.email})`)],
@@ -112,6 +114,8 @@ export const meters = pgTable(
     dualTariff: boolean().notNull().default(false),
     // First month of the billing year of the supplier. 1 = January (calendar year).
     billingStartMonth: integer().notNull().default(1),
+    // Time of the last email reminder about this meter.
+    reminderSentAt: timestamp({ withTimezone: true }),
     position: integer().notNull().default(0),
     ...timestamps,
   },

@@ -6,6 +6,7 @@ import {
   lastCompleteMonths,
   lowRegister,
   monthly,
+  needsReminder,
   type ReadingPoint,
   totalRegister,
   yearOverYear,
@@ -195,5 +196,29 @@ describe("two-tariff registers", () => {
     expect(intervals(totalRegister([...points, replaced]))[1].consumption).toBe(
       60,
     );
+  });
+});
+
+describe("needsReminder", () => {
+  const now = new Date("2026-12-16T12:00:00");
+  const old = new Date("2026-10-01T08:00:00");
+  it("is false when the reading is not due or reminders are off", () => {
+    expect(needsReminder(new Date("2026-12-10T08:00:00"), 30, null, now)).toBe(
+      false,
+    );
+    expect(needsReminder(old, 0, null, now)).toBe(false);
+  });
+  it("sends once, then again after a week", () => {
+    expect(needsReminder(old, 30, null, now)).toBe(true);
+    expect(needsReminder(old, 30, new Date("2026-12-14T08:00:00"), now)).toBe(
+      false,
+    );
+    expect(needsReminder(old, 30, new Date("2026-12-08T08:00:00"), now)).toBe(
+      true,
+    );
+  });
+  it("sends again for a new due period after a new reading", () => {
+    const sent = new Date("2026-09-20T08:00:00");
+    expect(needsReminder(old, 30, sent, now)).toBe(true);
   });
 });

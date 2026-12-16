@@ -17,6 +17,7 @@ The user interface is in Czech (default) and English.
 - A forecast of the current year from the real months, last year and the average.
 - A reading reminder: each place has an interval in days (default 30, 0 turns it off).
   The overview marks a meter when its reading is due and shows the date of the next reading for the other meters.
+  When SMTP is set, the app also sends an email reminder (see "Email reminders").
 - Edit and delete readings. A warning shows when a value is much higher than usual.
 - Meter replacement: record the final value of the old meter and the first value of the new meter.
 - Places with more than one member (a household), CSV import and export.
@@ -57,6 +58,9 @@ To use PostgreSQL, set `DATABASE_URL=postgres://user:password@host:5432/db`.
 | `ANTHROPIC_API_KEY`                           | no            | Turns on the OCR on the server.                                                                                             |
 | `OCR_MODEL`                                   | no            | Claude model for the OCR. Default: `claude-opus-5-5`. A cheaper option is `claude-haiku-5-5`.                               |
 | `SESSION_TTL_DAYS`                            | no            | Session length in days. Default: 60.                                                                                        |
+| `SMTP_HOST`, `SMTP_FROM`                      | no            | Turn on the email reminders. Example of `SMTP_FROM`: `Energie <energie@example.com>`.                                       |
+| `SMTP_PORT`, `SMTP_SECURE`                    | no            | Default: 587 with STARTTLS. For port 465, set `SMTP_SECURE=true`.                                                           |
+| `SMTP_USER`, `SMTP_PASSWORD`                  | no            | SMTP login, when the server needs one.                                                                                      |
 | `TZ`                                          | no            | Time zone for the monthly values. The Docker image uses `Europe/Prague`.                                                    |
 
 ## Commands
@@ -92,6 +96,16 @@ With [Dokploy](https://dokploy.com):
 2. Create an application from the Docker image `ghcr.io/<owner>/energy-stats:latest` (or from this repository with the Dockerfile).
 3. Set the environment variables. Set the domain and HTTPS.
 4. Optional: save the Dokploy deploy webhook URL as the repository secret `DOKPLOY_WEBHOOK_URL`. The "Docker image" workflow then calls it after the image push.
+
+## Email reminders
+
+When `SMTP_HOST` and `SMTP_FROM` are set, the server checks the due readings each hour from 8:00 to 20:00 (time zone `TZ`).
+
+- Each member of a place gets one email with all due meters.
+- The next email about a meter comes after a new reading, or after 7 days when the reading is still due.
+- Each user can turn off the emails and send a test email on the page Account.
+
+Without SMTP the app sends no email, and the page Account does not show these settings.
 
 ## CSV format
 
