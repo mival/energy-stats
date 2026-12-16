@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ConfirmButton } from "@/components/confirm-button";
 import { MeterForm } from "@/components/meter-form";
+import { ReauthDeleteButton } from "@/components/reauth-delete-button";
 import { Card, Notice, PageTitle } from "@/components/ui";
 import { formatNumber, intlLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
@@ -11,6 +11,7 @@ import {
   advancesOfMeter,
   invoicesOfMeter,
   pricesOfMeter,
+  userHasPasskey,
 } from "@/server/data/queries";
 import { deleteMeter, updateMeter } from "../../../places/actions";
 import { InvoicesCard } from "./invoices-card";
@@ -26,6 +27,7 @@ export default async function EditMeterPage({
   const meter = await meterForUser(user, parseId((await params).id));
   const place = await placeForUser(user, meter.placeId);
   const { saved, error } = await searchParams;
+  const hasPasskey = await userHasPasskey(user.id);
   const [prices, advances, invoiceList] = await Promise.all([
     pricesOfMeter(meter.id),
     advancesOfMeter(meter.id),
@@ -63,7 +65,11 @@ export default async function EditMeterPage({
         </span>
       </PageTitle>
       {saved ? <Notice>{t("common.saved")}</Notice> : null}
-      {error ? <Notice kind="warning">{t("validation.invalid")}</Notice> : null}
+      {error ? (
+        <Notice kind="warning">
+          {error === "reauth" ? t("reauth.wrong") : t("validation.invalid")}
+        </Notice>
+      ) : null}
 
       <div className="grid gap-6">
         <Card>
@@ -105,13 +111,16 @@ export default async function EditMeterPage({
           <h2 className="mb-3 font-medium text-danger">{t("meter.danger")}</h2>
           <form action={deleteMeter}>
             <input type="hidden" name="meterId" value={meter.id} />
-            <ConfirmButton
+            <ReauthDeleteButton
+              label={t("meter.deleteMeter")}
               message={t("common.confirmDelete")}
-              confirmLabel={t("common.delete")}
+              hint={t("reauth.hint")}
+              passwordLabel={t("reauth.password")}
+              passkeyLabel={t("reauth.passkey")}
+              passkeyFailed={t("reauth.failed")}
               cancelLabel={t("common.cancel")}
-            >
-              {t("meter.deleteMeter")}
-            </ConfirmButton>
+              hasPasskey={hasPasskey}
+            />
           </form>
         </Card>
       </div>

@@ -266,4 +266,11 @@ export const en: Record<MessageKey, string> = {
   "costs.estimatedShort": "estimate",
   "costs.priceEstimated": "price is an estimate",
   "costs.advanceMonths": "advances known for {n}/12 months",
+  "reauth.hint":
+    "You cannot undo a delete. Confirm your identity with your password or a passkey.",
+  "reauth.password": "Your password",
+  "reauth.passkey": "Confirm with a passkey and delete",
+  "reauth.failed": "The passkey check did not succeed. Type your password.",
+  "reauth.wrong":
+    "The app did not delete it: the password is wrong, or the check expired.",
 };

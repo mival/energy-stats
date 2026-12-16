@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { IconLink } from "@/components/icons";
 import { MeterForm } from "@/components/meter-form";
+import { ReauthDeleteButton } from "@/components/reauth-delete-button";
 import {
   Button,
   ButtonLink,
@@ -14,7 +15,11 @@ import {
 import { getT } from "@/i18n/server";
 import { requireUser } from "@/server/auth/session";
 import { parseId, placeForUser } from "@/server/data/access";
-import { membersOfPlace, metersOfPlaces } from "@/server/data/queries";
+import {
+  membersOfPlace,
+  metersOfPlaces,
+  userHasPasskey,
+} from "@/server/data/queries";
 import { weatherEnabled } from "@/server/weather";
 import {
   addMember,
@@ -32,6 +37,7 @@ export default async function PlacePage({
   const { t } = await getT();
   const place = await placeForUser(user, parseId((await params).id));
   const { error, saved } = await searchParams;
+  const hasPasskey = await userHasPasskey(user.id);
   const [members, meters] = await Promise.all([
     membersOfPlace(place.id),
     metersOfPlaces([place.id]),
@@ -53,6 +59,9 @@ export default async function PlacePage({
       ) : null}
       {error === "lastMember" ? (
         <Notice kind="warning">{t("places.lastMember")}</Notice>
+      ) : null}
+      {error === "reauth" ? (
+        <Notice kind="warning">{t("reauth.wrong")}</Notice>
       ) : null}
       {error === "invalid" ? (
         <Notice kind="warning">{t("validation.invalid")}</Notice>
@@ -206,13 +215,16 @@ export default async function PlacePage({
           <h2 className="mb-3 font-medium text-danger">{t("places.danger")}</h2>
           <form action={deletePlace}>
             <input type="hidden" name="placeId" value={place.id} />
-            <ConfirmButton
+            <ReauthDeleteButton
+              label={t("places.deletePlace")}
               message={t("common.confirmDelete")}
-              confirmLabel={t("common.delete")}
+              hint={t("reauth.hint")}
+              passwordLabel={t("reauth.password")}
+              passkeyLabel={t("reauth.passkey")}
+              passkeyFailed={t("reauth.failed")}
               cancelLabel={t("common.cancel")}
-            >
-              {t("places.deletePlace")}
-            </ConfirmButton>
+              hasPasskey={hasPasskey}
+            />
           </form>
         </Card>
       </div>

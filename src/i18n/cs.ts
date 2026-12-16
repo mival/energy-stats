@@ -260,6 +260,13 @@ export const cs = {
   "costs.estimatedShort": "odhad",
   "costs.priceEstimated": "odhad ceny",
   "costs.advanceMonths": "zálohy známé za {n}/12 měsíců",
+  "reauth.hint":
+    "Smazání nejde vrátit. Potvrďte svou totožnost heslem nebo passkey.",
+  "reauth.password": "Vaše heslo",
+  "reauth.passkey": "Potvrdit pomocí passkey a smazat",
+  "reauth.failed": "Ověření pomocí passkey se nepodařilo. Zadejte heslo.",
+  "reauth.wrong":
+    "Smazání se nepovedlo: heslo není správné, nebo ověření vypršelo.",
 } as const;
 
 export type MessageKey = keyof typeof cs;

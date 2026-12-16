@@ -71,6 +71,13 @@
       "when": 1797438877259,
       "tag": "0009_estimated",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797439041453,
+      "tag": "0010_reauth",
+      "breakpoints": true
     }
   ]
 }

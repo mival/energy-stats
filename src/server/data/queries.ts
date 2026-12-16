@@ -8,6 +8,7 @@ import {
   invoices,
   meterPrices,
   meters,
+  passkeys,
   placeMembers,
   places,
   readingPhotos,
@@ -143,6 +144,16 @@ export async function pricesOfMeter(meterId: number) {
     .from(meterPrices)
     .where(eq(meterPrices.meterId, meterId))
     .orderBy(desc(meterPrices.validFrom));
+}
+
+/** True when the user has at least one passkey. */
+export async function userHasPasskey(userId: number) {
+  const rows = await db()
+    .select({ id: passkeys.id })
+    .from(passkeys)
+    .where(eq(passkeys.userId, userId))
+    .limit(1);
+  return rows.length > 0;
 }
 
 export async function invoicesOfMeter(meterId: number) {

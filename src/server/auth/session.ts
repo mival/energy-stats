@@ -92,6 +92,37 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   return user;
 });
 
+// A delete is allowed for this time after the user confirmed the identity again.
+const REAUTH_MS = 5 * 60 * 1000;
+
+async function currentSessionId() {
+  const token = (await cookies()).get(cookieName())?.value;
+  return token ? hashToken(token) : null;
+}
+
+/** Records that the user of this session confirmed the identity again just now. */
+export async function markReauthenticated() {
+  const id = await currentSessionId();
+  if (id)
+    await db()
+      .update(sessions)
+      .set({ reauthAt: new Date() })
+      .where(eq(sessions.id, id));
+}
+
+/** True when the user of this session confirmed the identity in the last 5 minutes. */
+export async function recentlyReauthenticated(): Promise<boolean> {
+  const id = await currentSessionId();
+  if (!id) return false;
+  const [row] = await db()
+    .select({ reauthAt: sessions.reauthAt })
+    .from(sessions)
+    .where(eq(sessions.id, id));
+  return Boolean(
+    row?.reauthAt && Date.now() - row.reauthAt.getTime() < REAUTH_MS,
+  );
+}
+
 export async function requireUser(): Promise<CurrentUser> {
   const user = await getCurrentUser();
   if (!user) redirect("/login");

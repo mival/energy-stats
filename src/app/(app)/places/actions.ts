@@ -4,6 +4,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { confirmIdentity } from "@/server/auth/reauth";
 import { requireUser } from "@/server/auth/session";
 import { meterForUser, parseId, placeForUser } from "@/server/data/access";
 import { db } from "@/server/db/client";
@@ -85,6 +86,9 @@ export async function updatePlace(formData: FormData) {
 export async function deletePlace(formData: FormData) {
   const user = await requireUser();
   const place = await placeForUser(user, parseId(formData.get("placeId")));
+  if (!(await confirmIdentity(user, formData.get("password")))) {
+    redirect(`/places/${place.id}?error=reauth`);
+  }
   await db().delete(places).where(eq(places.id, place.id));
   revalidatePath("/", "layout");
   redirect("/places");
@@ -183,6 +187,9 @@ export async function updateMeter(formData: FormData) {
 export async function deleteMeter(formData: FormData) {
   const user = await requireUser();
   const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  if (!(await confirmIdentity(user, formData.get("password")))) {
+    redirect(`/meters/${meter.id}/edit?error=reauth`);
+  }
   await db().delete(meters).where(eq(meters.id, meter.id));
   revalidatePath("/", "layout");
   redirect(`/places/${meter.placeId}`);
