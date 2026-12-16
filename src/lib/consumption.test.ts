@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkNewValue,
+  daysUntilReading,
   intervals,
   lastCompleteMonths,
   monthly,
@@ -150,5 +151,22 @@ describe("yearOverYear", () => {
     ];
     expect(lastCompleteMonths(months)).toHaveLength(12);
     expect(lastCompleteMonths(months)[0].consumption).toBe(1);
+  });
+});
+
+describe("daysUntilReading", () => {
+  const now = new Date("2026-12-16T12:00:00");
+  it("counts the days to the next reading", () => {
+    expect(daysUntilReading(new Date("2026-12-01T08:00:00"), 30, now)).toBe(15);
+  });
+  it("is due on the day of the interval and after it", () => {
+    expect(daysUntilReading(new Date("2026-11-16T08:00:00"), 30, now)).toBe(0);
+    expect(
+      daysUntilReading(new Date("2026-11-01T08:00:00"), 30, now),
+    ).toBeLessThan(0);
+  });
+  it("is due without readings and off with interval 0", () => {
+    expect(daysUntilReading(null, 30, now)).toBe(0);
+    expect(daysUntilReading(null, 0, now)).toBeNull();
   });
 });

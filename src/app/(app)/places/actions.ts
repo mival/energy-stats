@@ -30,6 +30,7 @@ const placeSchema = z.object({
     .toUpperCase()
     .regex(/^[A-Z]{3}$/)
     .optional(),
+  readingIntervalDays: z.coerce.number().int().min(0).max(366).optional(),
 });
 
 function fields(formData: FormData, names: string[]) {
@@ -59,7 +60,7 @@ export async function updatePlace(formData: FormData) {
   const user = await requireUser();
   const place = await placeForUser(user, parseId(formData.get("placeId")));
   const data = placeSchema.safeParse(
-    fields(formData, ["name", "address", "currency"]),
+    fields(formData, ["name", "address", "currency", "readingIntervalDays"]),
   );
   if (!data.success) redirect(`/places/${place.id}?error=invalid`);
   await db().update(places).set(data.data).where(eq(places.id, place.id));

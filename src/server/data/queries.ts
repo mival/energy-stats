@@ -21,6 +21,7 @@ export async function placesOfUser(user: CurrentUser) {
       name: places.name,
       address: places.address,
       currency: places.currency,
+      readingIntervalDays: places.readingIntervalDays,
     })
     .from(places)
     .innerJoin(placeMembers, eq(placeMembers.placeId, places.id))

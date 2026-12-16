@@ -1,0 +1,1 @@
+ALTER TABLE "places" ADD COLUMN "reading_interval_days" integer DEFAULT 30 NOT NULL;

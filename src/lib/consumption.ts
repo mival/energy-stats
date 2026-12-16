@@ -160,6 +160,21 @@ export function yearOverYear(months: MonthConsumption[]): YearChange | null {
   };
 }
 
+/**
+ * Days until the next reading. 0 or less = the reading is due.
+ * Null when reminders are off (interval 0). A meter without readings is due now.
+ */
+export function daysUntilReading(
+  lastReadAt: Date | null,
+  intervalDays: number,
+  now: Date,
+): number | null {
+  if (intervalDays <= 0) return null;
+  if (!lastReadAt) return 0;
+  const days = Math.floor((now.getTime() - lastReadAt.getTime()) / DAY_MS);
+  return intervalDays - days;
+}
+
 export type ValueProblem =
   "lower_than_previous" | "higher_than_next" | "much_higher_than_usual";
 

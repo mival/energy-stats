@@ -154,6 +154,16 @@ export default async function PlacePage({
                 className="uppercase"
               />
             </Field>
+            <Field label={t("places.interval")} hint={t("places.intervalHint")}>
+              <Input
+                name="readingIntervalDays"
+                type="number"
+                min={0}
+                max={366}
+                required
+                defaultValue={place.readingIntervalDays}
+              />
+            </Field>
             <div>
               <Button>{t("common.save")}</Button>
             </div>

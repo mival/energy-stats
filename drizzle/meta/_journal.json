@@ -15,6 +15,13 @@
       "when": 1797369847794,
       "tag": "0001_prices_and_advances",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797400786918,
+      "tag": "0002_reading_interval",
+      "breakpoints": true
     }
   ]
 }

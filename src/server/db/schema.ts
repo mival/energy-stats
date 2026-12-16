@@ -71,6 +71,8 @@ export const places = pgTable("places", {
   address: text(),
   // ISO 4217 code for prices and advance payments.
   currency: text().notNull().default("CZK"),
+  // Days between readings. The overview marks a meter when its reading is due. 0 = no reminder.
+  readingIntervalDays: integer().notNull().default(30),
   ...timestamps,
 });
 

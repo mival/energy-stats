@@ -5,6 +5,7 @@ import { ButtonLink, Card, PageTitle } from "@/components/ui";
 import { formatDate, formatNumber, intlLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
 import {
+  daysUntilReading,
   intervals,
   lastCompleteMonths,
   monthly,
@@ -96,6 +97,11 @@ export default async function DashboardPage() {
                     currency: place.currency,
                     maximumFractionDigits: 0,
                   });
+                  const due = daysUntilReading(
+                    last?.readAt ?? null,
+                    place.readingIntervalDays,
+                    new Date(),
+                  );
                   const daysAgo = last
                     ? Math.floor((Date.now() - last.readAt.getTime()) / DAY_MS)
                     : null;
@@ -108,9 +114,14 @@ export default async function DashboardPage() {
                       <div className="text-sm text-muted">
                         {t(`kind.${meter.kind}`)}
                       </div>
+                      {due !== null && due <= 0 ? (
+                        <p className="mt-1 mb-1 inline-flex rounded bg-warning-bg px-2 py-0.5 text-xs font-medium text-warning-fg">
+                          {t("dashboard.due")}
+                        </p>
+                      ) : null}
                       <Link
                         href={`/meters/${meter.id}`}
-                        className="tile-link font-medium after:absolute after:inset-0 after:rounded-md after:content-['']"
+                        className="tile-link block font-medium after:absolute after:inset-0 after:rounded-md after:content-['']"
                       >
                         {meter.name}
                       </Link>
@@ -143,6 +154,22 @@ export default async function DashboardPage() {
                               <dd className="text-right tabular-nums">
                                 {formatNumber(locale, interval.perDay, 2)}{" "}
                                 {meter.unit}
+                              </dd>
+                            </>
+                          ) : null}
+                          {due !== null && due > 0 ? (
+                            <>
+                              <dt className="text-muted">
+                                {t("dashboard.next")}
+                              </dt>
+                              <dd className="text-right tabular-nums">
+                                {formatDate(
+                                  locale,
+                                  new Date(
+                                    last.readAt.getTime() +
+                                      place.readingIntervalDays * DAY_MS,
+                                  ),
+                                )}
                               </dd>
                             </>
                           ) : null}
