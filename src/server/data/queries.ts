@@ -5,6 +5,7 @@ import type { CurrentUser } from "../auth/session";
 import { db } from "../db/client";
 import {
   advancePayments,
+  invoices,
   meterPrices,
   meters,
   placeMembers,
@@ -142,6 +143,14 @@ export async function pricesOfMeter(meterId: number) {
     .from(meterPrices)
     .where(eq(meterPrices.meterId, meterId))
     .orderBy(desc(meterPrices.validFrom));
+}
+
+export async function invoicesOfMeter(meterId: number) {
+  return db()
+    .select()
+    .from(invoices)
+    .where(eq(invoices.meterId, meterId))
+    .orderBy(desc(invoices.periodFrom));
 }
 
 export async function advancesOfMeter(meterId: number) {

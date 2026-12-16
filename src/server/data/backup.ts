@@ -4,6 +4,7 @@ import type { CurrentUser } from "../auth/session";
 import { db } from "../db/client";
 import {
   advancePayments,
+  invoices,
   meterPrices,
   meters,
   readingPhotos,
@@ -30,7 +31,7 @@ export async function backupOfUser(user: CurrentUser, withPhotos: boolean) {
         .orderBy(asc(meters.position), asc(meters.id))
     : [];
   const meterIds = meterList.map((m) => m.id);
-  const [readingList, priceList, advanceList] = meterIds.length
+  const [readingList, priceList, advanceList, invoiceList] = meterIds.length
     ? await Promise.all([
         db()
           .select({
@@ -58,8 +59,13 @@ export async function backupOfUser(user: CurrentUser, withPhotos: boolean) {
           .from(advancePayments)
           .where(inArray(advancePayments.meterId, meterIds))
           .orderBy(asc(advancePayments.validFrom)),
+        db()
+          .select()
+          .from(invoices)
+          .where(inArray(invoices.meterId, meterIds))
+          .orderBy(asc(invoices.periodFrom)),
       ])
-    : [[], [], []];
+    : [[], [], [], []];
 
   const photos = new Map<number, { contentType: string; data: string }>();
   const readingIds = readingList.map((r) => r.id);
@@ -116,6 +122,16 @@ export async function backupOfUser(user: CurrentUser, withPhotos: boolean) {
           advancePayments: advanceList
             .filter((a) => a.meterId === m.id)
             .map((a) => ({ validFrom: a.validFrom, perMonth: a.perMonth })),
+          invoices: invoiceList
+            .filter((i) => i.meterId === m.id)
+            .map((i) => ({
+              periodFrom: i.periodFrom,
+              periodTo: i.periodTo,
+              consumption: i.consumption,
+              total: i.total,
+              advancesPaid: i.advancesPaid,
+              note: i.note,
+            })),
         })),
     })),
   };

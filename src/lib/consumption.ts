@@ -167,6 +167,18 @@ export function monthly(points: ReadingPoint[]): MonthConsumption[] {
   return result;
 }
 
+/** Consumption from `from` to `to`, with linear interpolation. Null when the readings do not cover the time. */
+export function consumptionBetween(
+  points: ReadingPoint[],
+  from: Date,
+  to: Date,
+): number | null {
+  const series = cumulative(points);
+  const a = cumulativeAt(series, from.getTime());
+  const b = cumulativeAt(series, to.getTime());
+  return a === null || b === null ? null : round(b - a);
+}
+
 /** The last `count` complete months, oldest first. */
 export function lastCompleteMonths(
   months: MonthConsumption[],

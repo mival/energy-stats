@@ -21,11 +21,13 @@ import { requireUser } from "@/server/auth/session";
 import { meterForUser, parseId, placeForUser } from "@/server/data/access";
 import {
   advancesOfMeter,
+  invoicesOfMeter,
   pricesOfMeter,
   readingsOfMeter,
 } from "@/server/data/queries";
 import { importCsv } from "../actions";
 import { BillCard } from "./bill-card";
+import { InvoiceCheckCard } from "./invoice-check-card";
 import { WeatherCard } from "./weather-card";
 
 const VISIBLE_ROWS = 12;
@@ -50,9 +52,10 @@ export default async function MeterPage({
       new Date(2024, m, 15),
     );
   const fmt = (n: number, d = 3) => formatNumber(locale, n, d);
-  const [prices, advances] = await Promise.all([
+  const [prices, advances, invoiceList] = await Promise.all([
     pricesOfMeter(meter.id),
     advancesOfMeter(meter.id),
+    invoicesOfMeter(meter.id),
   ]);
   const currency = new Intl.NumberFormat(tag, {
     style: "currency",
@@ -356,6 +359,21 @@ export default async function MeterPage({
           }).format(new Date(2026, meter.billingStartMonth - 1, 1))}
           money={(n) => currency.format(n)}
           number={(n) => fmt(n, 0)}
+        />
+        <InvoiceCheckCard
+          t={t}
+          meter={meter}
+          invoices={invoiceList}
+          readings={rows}
+          prices={prices}
+          money={(n) => currency.format(n)}
+          number={(n) => fmt(n, 0)}
+          formatDay={(d) =>
+            new Intl.DateTimeFormat(tag, {
+              dateStyle: "medium",
+              timeZone: "UTC",
+            }).format(new Date(`${d}T00:00:00Z`))
+          }
         />
       </div>
     </>

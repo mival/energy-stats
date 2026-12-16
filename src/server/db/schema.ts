@@ -266,6 +266,29 @@ export const authChallenges = pgTable("auth_challenges", {
   expiresAt: timestamp({ withTimezone: true }).notNull(),
 });
 
+// A real invoice of the supplier, to compare with the calculation of the app.
+export const invoices = pgTable(
+  "invoices",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    meterId: integer()
+      .notNull()
+      .references(() => meters.id, { onDelete: "cascade" }),
+    // First and last day of the invoice period, both included.
+    periodFrom: date({ mode: "string" }).notNull(),
+    periodTo: date({ mode: "string" }).notNull(),
+    // Consumption on the invoice, in the unit of the meter. Null = not known.
+    consumption: numeric({ precision: 14, scale: 3, mode: "number" }),
+    // Total cost of the period with tax.
+    total: numeric({ precision: 12, scale: 2, mode: "number" }).notNull(),
+    // Advance payments of the period. Null = not known.
+    advancesPaid: numeric({ precision: 12, scale: 2, mode: "number" }),
+    note: text(),
+    ...timestamps,
+  },
+  (t) => [index("invoices_meter_idx").on(t.meterId, t.periodFrom)],
+);
+
 // Cache of daily mean temperatures from Open-Meteo. The location is the rounded "lat,lon".
 export const weatherDays = pgTable(
   "weather_days",
@@ -278,6 +301,7 @@ export const weatherDays = pgTable(
 );
 
 export type User = typeof users.$inferSelect;
+export type Invoice = typeof invoices.$inferSelect;
 export type Passkey = typeof passkeys.$inferSelect;
 export type Place = typeof places.$inferSelect;
 export type Meter = typeof meters.$inferSelect;

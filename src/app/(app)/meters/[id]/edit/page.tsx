@@ -2,13 +2,18 @@ import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
 import { MeterForm } from "@/components/meter-form";
 import { Card, Notice, PageTitle } from "@/components/ui";
-import { intlLocale } from "@/i18n";
+import { formatNumber, intlLocale } from "@/i18n";
 import { getT } from "@/i18n/server";
 import { toLocalInput } from "@/lib/dates";
 import { requireUser } from "@/server/auth/session";
 import { meterForUser, parseId, placeForUser } from "@/server/data/access";
-import { advancesOfMeter, pricesOfMeter } from "@/server/data/queries";
+import {
+  advancesOfMeter,
+  invoicesOfMeter,
+  pricesOfMeter,
+} from "@/server/data/queries";
 import { deleteMeter, updateMeter } from "../../../places/actions";
+import { InvoicesCard } from "./invoices-card";
 import { PricesCard } from "./prices-card";
 
 /** Settings of one meter: data, prices, advance payments and delete. */
@@ -21,9 +26,10 @@ export default async function EditMeterPage({
   const meter = await meterForUser(user, parseId((await params).id));
   const place = await placeForUser(user, meter.placeId);
   const { saved, error } = await searchParams;
-  const [prices, advances] = await Promise.all([
+  const [prices, advances, invoiceList] = await Promise.all([
     pricesOfMeter(meter.id),
     advancesOfMeter(meter.id),
+    invoicesOfMeter(meter.id),
   ]);
   const tag = intlLocale(locale);
   const currency = new Intl.NumberFormat(tag, {
@@ -84,6 +90,15 @@ export default async function EditMeterPage({
           unitMoney={(n) => unitCurrency.format(n)}
           formatDay={(d) => dayFormat.format(new Date(`${d}T00:00:00Z`))}
           today={toLocalInput(new Date()).slice(0, 10)}
+        />
+
+        <InvoicesCard
+          t={t}
+          meter={meter}
+          invoices={invoiceList}
+          money={(n) => currency.format(n)}
+          number={(n) => formatNumber(locale, n, 3)}
+          formatDay={(d) => dayFormat.format(new Date(`${d}T00:00:00Z`))}
         />
 
         <Card className="border-danger/40">

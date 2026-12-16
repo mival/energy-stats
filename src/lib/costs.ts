@@ -1,4 +1,8 @@
-import type { MonthConsumption } from "./consumption";
+import {
+  consumptionBetween,
+  type MonthConsumption,
+  type ReadingPoint,
+} from "./consumption";
 
 /** A price from a day. `validFrom` is an ISO date (YYYY-MM-DD). */
 export type PriceRow = {
@@ -188,6 +192,73 @@ export function yearBill(
     advances: round2(advanceSum),
     balance: total === null ? null : round2(advanceSum - total),
     actualMonths: estimate.filter((m) => m.basis === "actual").length,
+  };
+}
+
+function localDay(iso: string) {
+  const [y, m, d] = iso.split("-").map(Number);
+  return new Date(y, m - 1, d);
+}
+
+function isoOf(date: Date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+export type PeriodCost = {
+  consumption: number;
+  /** Null when a part of the period has no price. */
+  cost: number | null;
+};
+
+/**
+ * Consumption and cost of a period from the readings, to compare with an invoice.
+ * `from` and `to` are ISO days, both included. The fixed fees count for the part of each month.
+ * `high` is the register (VT, or the only one). `low` is the NT register of a two-tariff meter.
+ * Null when the readings do not cover the period.
+ */
+export function periodCost(
+  from: string,
+  to: string,
+  high: ReadingPoint[],
+  prices: PriceRow[],
+  low?: ReadingPoint[],
+): PeriodCost | null {
+  const start = localDay(from);
+  const end = localDay(to);
+  end.setDate(end.getDate() + 1);
+  if (end <= start) return null;
+  let consumption = 0;
+  let cost: number | null = 0;
+  let segStart = start;
+  while (segStart < end) {
+    const monthBegin = new Date(segStart.getFullYear(), segStart.getMonth(), 1);
+    const monthEnd = new Date(
+      segStart.getFullYear(),
+      segStart.getMonth() + 1,
+      1,
+    );
+    const segEnd = monthEnd < end ? monthEnd : end;
+    const c = consumptionBetween(high, segStart, segEnd);
+    if (c === null) return null;
+    const cLow = low ? (consumptionBetween(low, segStart, segEnd) ?? 0) : 0;
+    consumption += c + cLow;
+    const price = activeAt(prices, isoOf(segStart));
+    if (!price || cost === null) {
+      cost = null;
+    } else {
+      const part =
+        (segEnd.getTime() - segStart.getTime()) /
+        (monthEnd.getTime() - monthBegin.getTime());
+      cost +=
+        c * price.unitPrice +
+        cLow * (price.unitPriceLow ?? price.unitPrice) +
+        price.fixedPerMonth * part;
+    }
+    segStart = segEnd;
+  }
+  return {
+    consumption: round2(consumption),
+    cost: cost === null ? null : round2(cost),
   };
 }
 

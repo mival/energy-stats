@@ -240,4 +240,22 @@ export const en: Record<MessageKey, string> = {
   "costs.extra": "extra payment",
   "costs.estimate": "estimate ({n}/12 months)",
   "costs.noPrice": "no price",
+  "invoice.title": "Invoices",
+  "invoice.help":
+    "Enter the real bill of the supplier. The meter page compares it with the calculation of the app for the same period.",
+  "invoice.none": "No invoice yet.",
+  "invoice.from": "Period from",
+  "invoice.to": "Period to",
+  "invoice.total": "Total with VAT",
+  "invoice.consumption": "Consumption on the invoice ({unit})",
+  "invoice.advancesPaid": "Advance payments paid",
+  "invoice.note": "Note",
+  "invoice.checkTitle": "Invoices and the app calculation",
+  "invoice.checkNote":
+    "The app calculates the consumption from the readings of the same period and the cost from the prices. It counts the fixed fees by the days of each month.",
+  "invoice.period": "Period",
+  "invoice.onInvoice": "Invoice",
+  "invoice.inApp": "Calculation",
+  "invoice.difference": "Difference",
+  "invoice.noReadings": "readings do not cover the period",
 };

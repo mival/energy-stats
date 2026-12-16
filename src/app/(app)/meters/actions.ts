@@ -8,7 +8,12 @@ import { parseTypedNumber } from "@/lib/numbers";
 import { requireUser } from "@/server/auth/session";
 import { meterForUser, parseId } from "@/server/data/access";
 import { db } from "@/server/db/client";
-import { advancePayments, meterPrices, readings } from "@/server/db/schema";
+import {
+  advancePayments,
+  invoices,
+  meterPrices,
+  readings,
+} from "@/server/db/schema";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -102,6 +107,61 @@ export async function deleteAdvance(formData: FormData) {
     );
   revalidatePath("/", "layout");
   redirect(`/meters/${meter.id}/edit?saved=1#costs`);
+}
+
+export async function addInvoice(formData: FormData) {
+  const user = await requireUser();
+  const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  const periodFrom = String(formData.get("periodFrom") ?? "");
+  const periodTo = String(formData.get("periodTo") ?? "");
+  const total = amount(formData, "total");
+  const consumption = formData.get("consumption")
+    ? amount(formData, "consumption")
+    : null;
+  const advancesPaid = formData.get("advancesPaid")
+    ? amount(formData, "advancesPaid")
+    : null;
+  const note = String(formData.get("note") ?? "")
+    .trim()
+    .slice(0, 500);
+  if (
+    !ISO_DAY.test(periodFrom) ||
+    !ISO_DAY.test(periodTo) ||
+    periodTo < periodFrom ||
+    total === null ||
+    (formData.get("consumption") && consumption === null) ||
+    (formData.get("advancesPaid") && advancesPaid === null)
+  ) {
+    redirect(`/meters/${meter.id}/edit?error=invalid#invoices`);
+  }
+  await db()
+    .insert(invoices)
+    .values({
+      meterId: meter.id,
+      periodFrom,
+      periodTo,
+      total,
+      consumption,
+      advancesPaid,
+      note: note || null,
+    });
+  revalidatePath("/", "layout");
+  redirect(`/meters/${meter.id}/edit?saved=1#invoices`);
+}
+
+export async function deleteInvoice(formData: FormData) {
+  const user = await requireUser();
+  const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  await db()
+    .delete(invoices)
+    .where(
+      and(
+        eq(invoices.id, parseId(formData.get("id"))),
+        eq(invoices.meterId, meter.id),
+      ),
+    );
+  revalidatePath("/", "layout");
+  redirect(`/meters/${meter.id}/edit?saved=1#invoices`);
 }
 
 export async function importCsv(formData: FormData) {

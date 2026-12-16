@@ -4,6 +4,7 @@ import type { CurrentUser } from "../auth/session";
 import { db } from "../db/client";
 import {
   advancePayments,
+  invoices,
   meterPrices,
   meters,
   placeMembers,
@@ -122,6 +123,19 @@ export async function restoreBackup(user: CurrentUser, backup: Backup) {
               meterId: newMeter.id,
               validFrom: a.validFrom,
               perMonth: a.perMonth,
+            })),
+          );
+        }
+        if (meter.invoices.length > 0) {
+          await tx.insert(invoices).values(
+            meter.invoices.map((i) => ({
+              meterId: newMeter.id,
+              periodFrom: i.periodFrom,
+              periodTo: i.periodTo,
+              consumption: i.consumption ?? null,
+              total: i.total,
+              advancesPaid: i.advancesPaid ?? null,
+              note: i.note ?? null,
             })),
           );
         }

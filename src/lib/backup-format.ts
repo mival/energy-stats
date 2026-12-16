@@ -51,6 +51,19 @@ const meterSchema = z.object({
     .array(z.object({ validFrom: day, perMonth: number.min(0) }))
     .max(1000)
     .default([]),
+  invoices: z
+    .array(
+      z.object({
+        periodFrom: day,
+        periodTo: day,
+        consumption: number.min(0).nullable().optional(),
+        total: number.min(0),
+        advancesPaid: number.min(0).nullable().optional(),
+        note: text(500).nullable().optional(),
+      }),
+    )
+    .max(1000)
+    .default([]),
 });
 
 export const backupSchema = z.object({

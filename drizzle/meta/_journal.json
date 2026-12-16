@@ -57,6 +57,13 @@
       "when": 1797427819799,
       "tag": "0007_weather",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797438556013,
+      "tag": "0008_invoices",
+      "breakpoints": true
     }
   ]
 }

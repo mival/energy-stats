@@ -236,6 +236,24 @@ export const cs = {
   "costs.extra": "nedoplatek",
   "costs.estimate": "odhad ({n}/12 měsíců)",
   "costs.noPrice": "chybí cena",
+  "invoice.title": "Faktury",
+  "invoice.help":
+    "Zapište skutečné vyúčtování od dodavatele. Detail měřidla ho porovná s výpočtem aplikace za stejné období.",
+  "invoice.none": "Zatím žádná faktura.",
+  "invoice.from": "Období od",
+  "invoice.to": "Období do",
+  "invoice.total": "Celkem s DPH",
+  "invoice.consumption": "Spotřeba na faktuře ({unit})",
+  "invoice.advancesPaid": "Zaplacené zálohy",
+  "invoice.note": "Poznámka",
+  "invoice.checkTitle": "Faktury a výpočet aplikace",
+  "invoice.checkNote":
+    "Aplikace počítá spotřebu z odečtů za stejné období a ceny podle nastavení. Stálé poplatky počítá poměrně podle dnů.",
+  "invoice.period": "Období",
+  "invoice.onInvoice": "Faktura",
+  "invoice.inApp": "Výpočet",
+  "invoice.difference": "Rozdíl",
+  "invoice.noReadings": "odečty nepokrývají období",
 } as const;
 
 export type MessageKey = keyof typeof cs;

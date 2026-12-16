@@ -4,6 +4,7 @@ import {
   activeAt,
   estimateYear,
   monthCost,
+  periodCost,
   periodLabel,
   periodStartYear,
   yearBill,
@@ -136,5 +137,54 @@ describe("billing year", () => {
     expect(bill?.consumption).toBe(180);
     expect(bill?.actualMonths).toBe(12);
     expect(bill?.startMonth).toBe(6);
+  });
+});
+
+describe("periodCost", () => {
+  const point = (iso: string, value: number) => ({
+    readAt: new Date(`${iso}T00:00:00`),
+    value,
+    type: "regular" as const,
+    oldMeterFinalValue: null,
+  });
+  const readings = [point("2026-01-01", 0), point("2026-03-01", 590)];
+  const prices = [
+    { validFrom: "2026-01-01", unitPrice: 2, fixedPerMonth: 100 },
+  ];
+
+  it("counts consumption and full months of fixed fees", () => {
+    // January 310 + February 280 = 590 units.
+    expect(periodCost("2026-01-01", "2026-02-28", readings, prices)).toEqual({
+      consumption: 590,
+      cost: 590 * 2 + 200,
+    });
+  });
+
+  it("counts a part of a month", () => {
+    // 1 to 15 January = 15 days of 31.
+    const r = periodCost("2026-01-01", "2026-01-15", readings, prices);
+    expect(r?.consumption).toBe(150);
+    expect(r?.cost).toBeCloseTo(300 + (100 * 15) / 31, 1);
+  });
+
+  it("returns null outside the readings", () => {
+    expect(periodCost("2025-12-01", "2026-01-31", readings, prices)).toBeNull();
+  });
+
+  it("returns a null cost without a price", () => {
+    const r = periodCost("2026-01-01", "2026-01-31", readings, []);
+    expect(r).toEqual({ consumption: 310, cost: null });
+  });
+
+  it("prices the NT register apart", () => {
+    const low = [point("2026-01-01", 0), point("2026-03-01", 59)];
+    const r = periodCost(
+      "2026-01-01",
+      "2026-01-31",
+      readings,
+      [{ ...prices[0], unitPriceLow: 1 }],
+      low,
+    );
+    expect(r).toEqual({ consumption: 341, cost: 310 * 2 + 31 + 100 });
   });
 });
