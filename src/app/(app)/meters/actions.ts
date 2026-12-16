@@ -1,12 +1,98 @@
 "use server";
 
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { parseCsv } from "@/lib/csv";
+import { parseTypedNumber } from "@/lib/numbers";
 import { requireUser } from "@/server/auth/session";
 import { meterForUser, parseId } from "@/server/data/access";
 import { db } from "@/server/db/client";
-import { readings } from "@/server/db/schema";
+import { advancePayments, meterPrices, readings } from "@/server/db/schema";
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** A non-negative number from the form, or null when it is empty or wrong. */
+function amount(formData: FormData, name: string) {
+  const n = parseTypedNumber(formData.get(name));
+  return n === null || Number.isNaN(n) || n < 0 ? null : n;
+}
+
+function day(formData: FormData) {
+  const value = String(formData.get("validFrom") ?? "");
+  return ISO_DAY.test(value) ? value : null;
+}
+
+export async function addPrice(formData: FormData) {
+  const user = await requireUser();
+  const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  const validFrom = day(formData);
+  const unitPrice = amount(formData, "unitPrice");
+  const fixed = formData.get("fixedPerMonth")
+    ? amount(formData, "fixedPerMonth")
+    : 0;
+  if (!validFrom || unitPrice === null || fixed === null) {
+    redirect(`/meters/${meter.id}/edit?error=invalid#costs`);
+  }
+  await db()
+    .insert(meterPrices)
+    .values({ meterId: meter.id, validFrom, unitPrice, fixedPerMonth: fixed })
+    .onConflictDoUpdate({
+      target: [meterPrices.meterId, meterPrices.validFrom],
+      set: { unitPrice, fixedPerMonth: fixed },
+    });
+  revalidatePath("/", "layout");
+  redirect(`/meters/${meter.id}/edit?saved=1#costs`);
+}
+
+export async function deletePrice(formData: FormData) {
+  const user = await requireUser();
+  const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  await db()
+    .delete(meterPrices)
+    .where(
+      and(
+        eq(meterPrices.id, parseId(formData.get("id"))),
+        eq(meterPrices.meterId, meter.id),
+      ),
+    );
+  revalidatePath("/", "layout");
+  redirect(`/meters/${meter.id}/edit?saved=1#costs`);
+}
+
+export async function addAdvance(formData: FormData) {
+  const user = await requireUser();
+  const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  const validFrom = day(formData);
+  const perMonth = amount(formData, "perMonth");
+  if (!validFrom || perMonth === null) {
+    redirect(`/meters/${meter.id}/edit?error=invalid#costs`);
+  }
+  await db()
+    .insert(advancePayments)
+    .values({ meterId: meter.id, validFrom, perMonth })
+    .onConflictDoUpdate({
+      target: [advancePayments.meterId, advancePayments.validFrom],
+      set: { perMonth },
+    });
+  revalidatePath("/", "layout");
+  redirect(`/meters/${meter.id}/edit?saved=1#costs`);
+}
+
+export async function deleteAdvance(formData: FormData) {
+  const user = await requireUser();
+  const meter = await meterForUser(user, parseId(formData.get("meterId")));
+  await db()
+    .delete(advancePayments)
+    .where(
+      and(
+        eq(advancePayments.id, parseId(formData.get("id"))),
+        eq(advancePayments.meterId, meter.id),
+      ),
+    );
+  revalidatePath("/", "layout");
+  redirect(`/meters/${meter.id}/edit?saved=1#costs`);
+}
 
 export async function importCsv(formData: FormData) {
   const user = await requireUser();

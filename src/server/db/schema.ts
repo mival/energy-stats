@@ -2,6 +2,7 @@ import { relations, sql } from "drizzle-orm";
 import {
   boolean,
   customType,
+  date,
   index,
   integer,
   numeric,
@@ -68,6 +69,8 @@ export const places = pgTable("places", {
   id: integer().primaryKey().generatedAlwaysAsIdentity(),
   name: text().notNull(),
   address: text(),
+  // ISO 4217 code for prices and advance payments.
+  currency: text().notNull().default("CZK"),
   ...timestamps,
 });
 
@@ -138,6 +141,48 @@ export const readingPhotos = pgTable("reading_photos", {
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
 
+// Price of a meter from a date. The newest row with validFrom <= day is the price for that day.
+export const meterPrices = pgTable(
+  "meter_prices",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    meterId: integer()
+      .notNull()
+      .references(() => meters.id, { onDelete: "cascade" }),
+    validFrom: date({ mode: "string" }).notNull(),
+    // Price of one unit (kWh, m³), with tax.
+    unitPrice: numeric({ precision: 12, scale: 4, mode: "number" }).notNull(),
+    // Fixed fees for one month, with tax.
+    fixedPerMonth: numeric({ precision: 12, scale: 2, mode: "number" })
+      .notNull()
+      .default(0),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("meter_prices_meter_from_unique").on(t.meterId, t.validFrom),
+  ],
+);
+
+// Monthly advance payment to the supplier from a date.
+export const advancePayments = pgTable(
+  "advance_payments",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    meterId: integer()
+      .notNull()
+      .references(() => meters.id, { onDelete: "cascade" }),
+    validFrom: date({ mode: "string" }).notNull(),
+    perMonth: numeric({ precision: 12, scale: 2, mode: "number" }).notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("advance_payments_meter_from_unique").on(
+      t.meterId,
+      t.validFrom,
+    ),
+  ],
+);
+
 export const usersRelations = relations(users, ({ many }) => ({
   memberships: many(placeMembers),
 }));
@@ -172,5 +217,7 @@ export type User = typeof users.$inferSelect;
 export type Place = typeof places.$inferSelect;
 export type Meter = typeof meters.$inferSelect;
 export type Reading = typeof readings.$inferSelect;
+export type MeterPrice = typeof meterPrices.$inferSelect;
+export type AdvancePayment = typeof advancePayments.$inferSelect;
 export type MeterKind = (typeof meterKind.enumValues)[number];
 export type ReadingSource = (typeof readingSource.enumValues)[number];

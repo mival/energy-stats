@@ -1,0 +1,144 @@
+import type { MonthConsumption } from "./consumption";
+
+/** A price from a day. `validFrom` is an ISO date (YYYY-MM-DD). */
+export type PriceRow = {
+  validFrom: string;
+  unitPrice: number;
+  fixedPerMonth: number;
+};
+
+/** A monthly advance payment from a day. */
+export type AdvanceRow = { validFrom: string; perMonth: number };
+
+/** ISO date of the first day of a month. `month` 0 = January. */
+export function monthStart(year: number, month: number): string {
+  return `${year}-${String(month + 1).padStart(2, "0")}-01`;
+}
+
+/** The row that applies on a day: the newest row with validFrom <= day. */
+export function activeAt<T extends { validFrom: string }>(
+  rows: T[],
+  day: string,
+): T | undefined {
+  let found: T | undefined;
+  for (const row of rows) {
+    if (row.validFrom <= day && (!found || row.validFrom > found.validFrom)) {
+      found = row;
+    }
+  }
+  return found;
+}
+
+/** Cost of one month. The price at the start of the month applies to all of it. Null without a price. */
+export function monthCost(
+  year: number,
+  month: number,
+  consumption: number,
+  prices: PriceRow[],
+): number | null {
+  const price = activeAt(prices, monthStart(year, month));
+  if (!price) return null;
+  return round2(consumption * price.unitPrice + price.fixedPerMonth);
+}
+
+export type MonthEstimate = {
+  month: number;
+  consumption: number;
+  /** actual = a complete month, lastYear = same month one year before, average = the usual daily rate. */
+  basis: "actual" | "lastYear" | "average";
+};
+
+function daysInMonth(year: number, month: number) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+/**
+ * Consumption of each month of a year. Complete months use the real data.
+ * Other months use the same month of the year before, else the average daily rate of the last 12 complete months.
+ * Null when there is no data for an estimate.
+ */
+export function estimateYear(
+  year: number,
+  months: MonthConsumption[],
+): MonthEstimate[] | null {
+  const complete = months.filter((m) => m.complete);
+  if (complete.length === 0) return null;
+  const recent = complete.slice(-12);
+  const recentDays = recent.reduce(
+    (sum, m) => sum + daysInMonth(m.year, m.month),
+    0,
+  );
+  const dailyRate =
+    recent.reduce((sum, m) => sum + m.consumption, 0) / recentDays;
+  const find = (y: number, m: number) =>
+    complete.find((x) => x.year === y && x.month === m);
+  const result: MonthEstimate[] = [];
+  for (let month = 0; month < 12; month++) {
+    const actual = find(year, month);
+    const before = find(year - 1, month);
+    if (actual) {
+      result.push({ month, consumption: actual.consumption, basis: "actual" });
+    } else if (before) {
+      result.push({
+        month,
+        consumption: before.consumption,
+        basis: "lastYear",
+      });
+    } else {
+      result.push({
+        month,
+        consumption: round2(dailyRate * daysInMonth(year, month)),
+        basis: "average",
+      });
+    }
+  }
+  return result;
+}
+
+export type YearBill = {
+  year: number;
+  /** Consumption estimate for the full year. */
+  consumption: number;
+  /** Cost estimate for the full year. Null when a month has no price. */
+  cost: number | null;
+  /** Advance payments for the full year. */
+  advances: number;
+  /** Advances minus cost: more than 0 = money back, less than 0 = extra payment. Null without a cost. */
+  balance: number | null;
+  /** Months with real data. 12 = the full year is known. */
+  actualMonths: number;
+};
+
+/** Consumption, cost and advance payments of a calendar year, with an estimate for the months without data. */
+export function yearBill(
+  year: number,
+  months: MonthConsumption[],
+  prices: PriceRow[],
+  advances: AdvanceRow[],
+): YearBill | null {
+  const estimate = estimateYear(year, months);
+  if (!estimate) return null;
+  let cost: number | null = 0;
+  let advanceSum = 0;
+  for (const m of estimate) {
+    const c = monthCost(year, m.month, m.consumption, prices);
+    cost = cost === null || c === null ? null : cost + c;
+    advanceSum += activeAt(advances, monthStart(year, m.month))?.perMonth ?? 0;
+  }
+  const consumption = round2(
+    estimate.reduce((sum, m) => sum + m.consumption, 0),
+  );
+  const total = cost === null ? null : round2(cost);
+  return {
+    year,
+    consumption,
+    cost: total,
+    advances: round2(advanceSum),
+    balance: total === null ? null : round2(advanceSum - total),
+    actualMonths: estimate.filter((m) => m.basis === "actual").length,
+  };
+}
+
+function round2(n: number) {
+  return Math.round(n * 100) / 100;
+}

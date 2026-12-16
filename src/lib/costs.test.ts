@@ -1,0 +1,83 @@
+import { describe, expect, it } from "vitest";
+import type { MonthConsumption } from "./consumption";
+import { activeAt, estimateYear, monthCost, yearBill } from "./costs";
+
+const m = (
+  year: number,
+  month: number,
+  consumption: number,
+  complete = true,
+): MonthConsumption => ({ year, month, consumption, complete });
+
+const fullYear = (year: number, perMonth: number) =>
+  Array.from({ length: 12 }, (_, i) => m(year, i, perMonth));
+
+describe("activeAt", () => {
+  const rows = [
+    { validFrom: "2026-01-01", v: 1 },
+    { validFrom: "2026-07-01", v: 2 },
+  ];
+  it("takes the newest row that started on or before the day", () => {
+    expect(activeAt(rows, "2026-06-30")?.v).toBe(1);
+    expect(activeAt(rows, "2026-07-01")?.v).toBe(2);
+    expect(activeAt(rows, "2025-12-31")).toBeUndefined();
+  });
+});
+
+describe("monthCost", () => {
+  it("adds the unit price and the fixed fee", () => {
+    const prices = [
+      { validFrom: "2026-01-01", unitPrice: 5, fixedPerMonth: 150 },
+    ];
+    expect(monthCost(2026, 2, 100, prices)).toBe(650);
+    expect(monthCost(2025, 11, 100, prices)).toBeNull();
+  });
+});
+
+describe("estimateYear", () => {
+  it("uses real months, then last year, then the average", () => {
+    const months = [
+      ...fullYear(2025, 100).slice(0, 6),
+      m(2026, 0, 120),
+      m(2026, 1, 30, false),
+    ];
+    const est = estimateYear(2026, months);
+    expect(est?.[0]).toEqual({ month: 0, consumption: 120, basis: "actual" });
+    expect(est?.[1]).toEqual({ month: 1, consumption: 100, basis: "lastYear" });
+    expect(est?.[11].basis).toBe("average");
+  });
+
+  it("returns null without complete months", () => {
+    expect(estimateYear(2026, [m(2026, 0, 5, false)])).toBeNull();
+  });
+});
+
+describe("yearBill", () => {
+  it("compares the cost with the advance payments", () => {
+    const prices = [
+      { validFrom: "2025-01-01", unitPrice: 2, fixedPerMonth: 100 },
+    ];
+    const advances = [
+      { validFrom: "2025-01-01", perMonth: 250 },
+      { validFrom: "2025-07-01", perMonth: 400 },
+    ];
+    const bill = yearBill(2025, fullYear(2025, 100), prices, advances);
+    expect(bill).toEqual({
+      year: 2025,
+      consumption: 1200,
+      cost: 3600,
+      advances: 3900,
+      balance: 300,
+      actualMonths: 12,
+    });
+  });
+
+  it("has no cost when a month has no price", () => {
+    const prices = [
+      { validFrom: "2025-06-01", unitPrice: 2, fixedPerMonth: 0 },
+    ];
+    const bill = yearBill(2025, fullYear(2025, 100), prices, []);
+    expect(bill?.cost).toBeNull();
+    expect(bill?.balance).toBeNull();
+  });
+});

@@ -10,6 +10,9 @@ The user interface is in Czech (default) and English.
   3. Otherwise, type the value. The app keeps the photo with the reading.
 - Consumption between readings, the daily average, and monthly values with a comparison of years.
   The app calculates the monthly values with linear interpolation between readings.
+- Prices and monthly advance payments for each meter. The app calculates the cost of each year and estimates the refund or the extra payment.
+- A forecast of the current year from the real months, last year and the average.
+- Edit and delete readings. A warning shows when a value is much higher than usual.
 - Meter replacement: record the final value of the old meter and the first value of the new meter.
 - Places with more than one member (a household), CSV import and export.
 - Login with email and password. There is no public registration. An admin creates the users.

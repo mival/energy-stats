@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { ConfirmButton } from "@/components/confirm-button";
-import { MeterForm } from "@/components/meter-form";
 import { MonthlyChart } from "@/components/monthly-chart";
 import {
   Button,
@@ -15,9 +13,13 @@ import { getT } from "@/i18n/server";
 import { intervals, monthly } from "@/lib/consumption";
 import { requireUser } from "@/server/auth/session";
 import { meterForUser, parseId, placeForUser } from "@/server/data/access";
-import { readingsOfMeter } from "@/server/data/queries";
-import { deleteMeter, updateMeter } from "../../places/actions";
+import {
+  advancesOfMeter,
+  pricesOfMeter,
+  readingsOfMeter,
+} from "@/server/data/queries";
 import { importCsv } from "../actions";
+import { BillCard } from "./bill-card";
 
 const VISIBLE_ROWS = 12;
 const MONTHS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
@@ -41,6 +43,14 @@ export default async function MeterPage({
       new Date(2024, m, 15),
     );
   const fmt = (n: number, d = 3) => formatNumber(locale, n, d);
+  const [prices, advances] = await Promise.all([
+    pricesOfMeter(meter.id),
+    advancesOfMeter(meter.id),
+  ]);
+  const currency = new Intl.NumberFormat(tag, {
+    style: "currency",
+    currency: place.currency,
+  });
 
   // Readings newest first. The interval before reading i is list[i - 1].
   const allRows = rows
@@ -298,29 +308,15 @@ export default async function MeterPage({
           </details>
         </Card>
 
-        <Card>
-          <h2 className="mb-3 font-medium">{t("common.edit")}</h2>
-          <MeterForm
-            t={t}
-            action={updateMeter}
-            hidden={{ meterId: meter.id }}
-            meter={meter}
-          />
-        </Card>
-
-        <Card className="border-danger/40">
-          <h2 className="mb-3 font-medium text-danger">{t("meter.danger")}</h2>
-          <form action={deleteMeter}>
-            <input type="hidden" name="meterId" value={meter.id} />
-            <ConfirmButton
-              message={t("common.confirmDelete")}
-              confirmLabel={t("common.delete")}
-              cancelLabel={t("common.cancel")}
-            >
-              {t("meter.deleteMeter")}
-            </ConfirmButton>
-          </form>
-        </Card>
+        <BillCard
+          t={t}
+          meter={meter}
+          months={months}
+          prices={prices}
+          advances={advances}
+          money={(n) => currency.format(n)}
+          number={(n) => fmt(n, 0)}
+        />
       </div>
     </>
   );

@@ -64,7 +64,7 @@ export default async function PlacePage({
           ) : null}
           <ul className="mb-4 divide-y divide-border">
             {meters.map((m) => (
-              <li key={m.id} className="flex items-center gap-2 py-2">
+              <li key={m.id} className="flex flex-wrap items-center gap-2 py-2">
                 <Link
                   href={`/meters/${m.id}`}
                   className="font-medium hover:text-accent"
@@ -75,6 +75,13 @@ export default async function PlacePage({
                   {t(`kind.${m.kind}`)} · {m.unit}
                   {m.active ? "" : ` · ${t("meter.active")}: ${t("common.no")}`}
                 </span>
+                <ButtonLink
+                  href={`/meters/${m.id}/edit`}
+                  variant="secondary"
+                  className="ml-auto"
+                >
+                  {t("common.edit")}
+                </ButtonLink>
               </li>
             ))}
           </ul>
@@ -135,6 +142,17 @@ export default async function PlacePage({
             </Field>
             <Field label={t("places.address")}>
               <Input name="address" defaultValue={place.address ?? ""} />
+            </Field>
+            <Field label={t("places.currency")} hint={t("places.currencyHint")}>
+              <Input
+                name="currency"
+                required
+                pattern="[A-Za-z]{3}"
+                maxLength={3}
+                autoCapitalize="characters"
+                defaultValue={place.currency}
+                className="uppercase"
+              />
             </Field>
             <div>
               <Button>{t("common.save")}</Button>

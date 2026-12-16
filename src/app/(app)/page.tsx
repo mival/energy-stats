@@ -9,8 +9,10 @@ import {
   monthly,
   yearOverYear,
 } from "@/lib/consumption";
+import { yearBill } from "@/lib/costs";
 import { requireUser } from "@/server/auth/session";
 import {
+  costsOfMeters,
   latestReadings,
   metersOfPlaces,
   placesOfUser,
@@ -27,7 +29,12 @@ export default async function DashboardPage() {
     (m) => m.active,
   );
   const latest = await latestReadings(meters.map((m) => m.id));
-  const points = await readingPointsOfMeters(meters.map((m) => m.id));
+  const meterIds = meters.map((m) => m.id);
+  const [points, costs] = await Promise.all([
+    readingPointsOfMeters(meterIds),
+    costsOfMeters(meterIds),
+  ]);
+  const thisYear = new Date().getFullYear();
   const tag = intlLocale(locale);
   const monthFormat = new Intl.DateTimeFormat(tag, {
     month: "short",
@@ -74,6 +81,17 @@ export default async function DashboardPage() {
                   const months = monthly(points.get(meter.id) ?? []);
                   const trend = lastCompleteMonths(months);
                   const yoy = yearOverYear(months);
+                  const bill = yearBill(
+                    thisYear,
+                    months,
+                    costs.prices.get(meter.id) ?? [],
+                    costs.advances.get(meter.id) ?? [],
+                  );
+                  const money = new Intl.NumberFormat(tag, {
+                    style: "currency",
+                    currency: place.currency,
+                    maximumFractionDigits: 0,
+                  });
                   const daysAgo = last
                     ? Math.floor((Date.now() - last.readAt.getTime()) / DAY_MS)
                     : null;
@@ -122,6 +140,34 @@ export default async function DashboardPage() {
                                   {t("dashboard.vsLastYear", {
                                     change: percent.format(yoy.change),
                                   })}
+                                </dd>
+                              </>
+                            ) : null}
+                            {bill ? (
+                              <>
+                                <dt className="text-muted">
+                                  {t("dashboard.forecast", { year: thisYear })}
+                                </dt>
+                                <dd className="text-right tabular-nums">
+                                  {formatNumber(locale, bill.consumption, 0)}{" "}
+                                  {meter.unit}
+                                  {bill.cost !== null ? (
+                                    <>
+                                      <br />
+                                      {money.format(bill.cost)}
+                                    </>
+                                  ) : null}
+                                  {bill.balance !== null &&
+                                  bill.advances > 0 ? (
+                                    <span
+                                      className={`block ${bill.balance < 0 ? "text-danger" : "text-ok-fg"}`}
+                                    >
+                                      {bill.balance < 0
+                                        ? t("costs.extra")
+                                        : t("costs.refund")}{" "}
+                                      {money.format(Math.abs(bill.balance))}
+                                    </span>
+                                  ) : null}
                                 </dd>
                               </>
                             ) : null}

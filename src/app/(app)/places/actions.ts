@@ -24,6 +24,12 @@ const optionalText = z
 const placeSchema = z.object({
   name: z.string().trim().min(1).max(200),
   address: optionalText,
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/)
+    .optional(),
 });
 
 function fields(formData: FormData, names: string[]) {
@@ -52,7 +58,9 @@ export async function createPlace(formData: FormData) {
 export async function updatePlace(formData: FormData) {
   const user = await requireUser();
   const place = await placeForUser(user, parseId(formData.get("placeId")));
-  const data = placeSchema.safeParse(fields(formData, ["name", "address"]));
+  const data = placeSchema.safeParse(
+    fields(formData, ["name", "address", "currency"]),
+  );
   if (!data.success) redirect(`/places/${place.id}?error=invalid`);
   await db().update(places).set(data.data).where(eq(places.id, place.id));
   revalidatePath("/", "layout");
@@ -147,10 +155,10 @@ export async function updateMeter(formData: FormData) {
   const user = await requireUser();
   const meter = await meterForUser(user, parseId(formData.get("meterId")));
   const data = meterSchema.safeParse(meterFields(formData));
-  if (!data.success) redirect(`/meters/${meter.id}?error=invalid`);
+  if (!data.success) redirect(`/meters/${meter.id}/edit?error=invalid`);
   await db().update(meters).set(data.data).where(eq(meters.id, meter.id));
   revalidatePath("/", "layout");
-  redirect(`/meters/${meter.id}?saved=1`);
+  redirect(`/places/${meter.placeId}?saved=1`);
 }
 
 export async function deleteMeter(formData: FormData) {

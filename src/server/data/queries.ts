@@ -4,6 +4,8 @@ import type { ReadingPoint } from "@/lib/consumption";
 import type { CurrentUser } from "../auth/session";
 import { db } from "../db/client";
 import {
+  advancePayments,
+  meterPrices,
   meters,
   placeMembers,
   places,
@@ -14,7 +16,12 @@ import {
 
 export async function placesOfUser(user: CurrentUser) {
   return db()
-    .select({ id: places.id, name: places.name, address: places.address })
+    .select({
+      id: places.id,
+      name: places.name,
+      address: places.address,
+      currency: places.currency,
+    })
     .from(places)
     .innerJoin(placeMembers, eq(placeMembers.placeId, places.id))
     .where(eq(placeMembers.userId, user.id))
@@ -118,6 +125,50 @@ export async function readingPointsOfMeters(
     result.set(meterId, list);
   }
   return result;
+}
+
+export async function pricesOfMeter(meterId: number) {
+  return db()
+    .select()
+    .from(meterPrices)
+    .where(eq(meterPrices.meterId, meterId))
+    .orderBy(desc(meterPrices.validFrom));
+}
+
+export async function advancesOfMeter(meterId: number) {
+  return db()
+    .select()
+    .from(advancePayments)
+    .where(eq(advancePayments.meterId, meterId))
+    .orderBy(desc(advancePayments.validFrom));
+}
+
+function byMeter<T extends { meterId: number }>(rows: T[]) {
+  const result = new Map<number, T[]>();
+  for (const row of rows) {
+    const list = result.get(row.meterId) ?? [];
+    list.push(row);
+    result.set(row.meterId, list);
+  }
+  return result;
+}
+
+/** Prices and advance payments of several meters, by meter id. */
+export async function costsOfMeters(meterIds: number[]) {
+  if (meterIds.length === 0) {
+    return { prices: new Map(), advances: new Map() } as const;
+  }
+  const [prices, advances] = await Promise.all([
+    db()
+      .select()
+      .from(meterPrices)
+      .where(inArray(meterPrices.meterId, meterIds)),
+    db()
+      .select()
+      .from(advancePayments)
+      .where(inArray(advancePayments.meterId, meterIds)),
+  ]);
+  return { prices: byMeter(prices), advances: byMeter(advances) };
 }
 
 export async function readingHasPhoto(readingId: number) {

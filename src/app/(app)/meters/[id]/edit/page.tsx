@@ -1,0 +1,100 @@
+import Link from "next/link";
+import { ConfirmButton } from "@/components/confirm-button";
+import { MeterForm } from "@/components/meter-form";
+import { Card, Notice, PageTitle } from "@/components/ui";
+import { intlLocale } from "@/i18n";
+import { getT } from "@/i18n/server";
+import { toLocalInput } from "@/lib/dates";
+import { requireUser } from "@/server/auth/session";
+import { meterForUser, parseId, placeForUser } from "@/server/data/access";
+import { advancesOfMeter, pricesOfMeter } from "@/server/data/queries";
+import { deleteMeter, updateMeter } from "../../../places/actions";
+import { PricesCard } from "./prices-card";
+
+/** Settings of one meter: data, prices, advance payments and delete. */
+export default async function EditMeterPage({
+  params,
+  searchParams,
+}: PageProps<"/meters/[id]/edit">) {
+  const user = await requireUser();
+  const { t, locale } = await getT();
+  const meter = await meterForUser(user, parseId((await params).id));
+  const place = await placeForUser(user, meter.placeId);
+  const { saved, error } = await searchParams;
+  const [prices, advances] = await Promise.all([
+    pricesOfMeter(meter.id),
+    advancesOfMeter(meter.id),
+  ]);
+  const tag = intlLocale(locale);
+  const currency = new Intl.NumberFormat(tag, {
+    style: "currency",
+    currency: place.currency,
+  });
+  const unitCurrency = new Intl.NumberFormat(tag, {
+    style: "currency",
+    currency: place.currency,
+    maximumFractionDigits: 4,
+  });
+  const dayFormat = new Intl.DateTimeFormat(tag, {
+    dateStyle: "medium",
+    timeZone: "UTC",
+  });
+
+  return (
+    <>
+      <p className="mb-1 text-sm">
+        <Link
+          href={`/places/${place.id}`}
+          className="text-accent hover:underline"
+        >
+          {place.name}
+        </Link>
+      </p>
+      <PageTitle>
+        {meter.name}{" "}
+        <span className="text-base font-normal text-muted">
+          {t("meter.settings")}
+        </span>
+      </PageTitle>
+      {saved ? <Notice>{t("common.saved")}</Notice> : null}
+      {error ? <Notice kind="warning">{t("validation.invalid")}</Notice> : null}
+
+      <div className="grid gap-6">
+        <Card>
+          <h2 className="mb-3 font-medium">{t("common.edit")}</h2>
+          <MeterForm
+            t={t}
+            action={updateMeter}
+            hidden={{ meterId: meter.id }}
+            meter={meter}
+          />
+        </Card>
+
+        <PricesCard
+          t={t}
+          meter={meter}
+          prices={prices}
+          advances={advances}
+          money={(n) => currency.format(n)}
+          unitMoney={(n) => unitCurrency.format(n)}
+          formatDay={(d) => dayFormat.format(new Date(`${d}T00:00:00Z`))}
+          today={toLocalInput(new Date()).slice(0, 10)}
+        />
+
+        <Card className="border-danger/40">
+          <h2 className="mb-3 font-medium text-danger">{t("meter.danger")}</h2>
+          <form action={deleteMeter}>
+            <input type="hidden" name="meterId" value={meter.id} />
+            <ConfirmButton
+              message={t("common.confirmDelete")}
+              confirmLabel={t("common.delete")}
+              cancelLabel={t("common.cancel")}
+            >
+              {t("meter.deleteMeter")}
+            </ConfirmButton>
+          </form>
+        </Card>
+      </div>
+    </>
+  );
+}
