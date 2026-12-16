@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { ServiceWorker } from "@/components/service-worker";
 import { Button, Card, Field, Input, Notice } from "@/components/ui";
 import { getT } from "@/i18n/server";
 import { getCurrentUser } from "@/server/auth/session";
@@ -11,6 +12,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
   const { error } = await searchParams;
   return (
     <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-4 p-4">
+      <ServiceWorker clearPages />
       <h1 className="text-center text-3xl font-semibold">{t("appName")}</h1>
       <Card>
         <h2 className="mb-4 text-lg font-medium">{t("login.title")}</h2>

@@ -10,6 +10,7 @@ import {
 import { Button, Field, Input, Notice } from "@/components/ui";
 import { deviceOcrAvailable, readMeterOnDevice } from "@/lib/device-ocr";
 import { shrinkPhoto } from "@/lib/image";
+import { addToOutbox, isNetworkError } from "@/lib/outbox";
 import { type SaveState, saveReadings } from "./actions";
 
 export type FormMeter = {
@@ -45,6 +46,7 @@ export type FormLabels = Record<
   | "oldFinalLow"
   | "lower"
   | "addNote"
+  | "queued"
   | "save",
   string
 >;
@@ -52,6 +54,7 @@ export type FormLabels = Record<
 const initial: SaveState = { status: "idle" };
 
 export function ReadingsForm({
+  userId,
   placeId,
   meters,
   labels,
@@ -59,6 +62,8 @@ export function ReadingsForm({
   serverOcr,
   locale,
 }: {
+  /** The outbox keeps readings of each user apart. */
+  userId: number;
   placeId: number;
   meters: FormMeter[];
   labels: FormLabels;
@@ -66,11 +71,37 @@ export function ReadingsForm({
   serverOcr: boolean;
   locale: string;
 }) {
-  const [state, formAction, pending] = useActionState(saveReadings, initial);
+  const [state, formAction, pending] = useActionState(
+    async (prev: SaveState, data: FormData): Promise<SaveState> => {
+      // Without a network, the outbox keeps the readings. The app sends them later.
+      if (!navigator.onLine) {
+        await addToOutbox(userId, data);
+        return { status: "saved", message: labels.queued };
+      }
+      try {
+        return await saveReadings(prev, data);
+      } catch (error) {
+        if (!isNetworkError(error)) throw error;
+        await addToOutbox(userId, data);
+        return { status: "saved", message: labels.queued };
+      }
+    },
+    initial,
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const [saveCount, setSaveCount] = useState(0);
   const warnings = state.warnings ?? {};
   const hasWarnings = Object.keys(warnings).length > 0;
+
+  // The page can come from the offline copy. Then the time from the server is old.
+  useEffect(() => {
+    const input = formRef.current?.elements.namedItem("readAt");
+    if (input instanceof HTMLInputElement && input.value === defaultReadAt) {
+      const now = new Date();
+      now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+      input.value = now.toISOString().slice(0, 16);
+    }
+  }, [defaultReadAt]);
 
   useEffect(() => {
     if (state.status === "saved") {

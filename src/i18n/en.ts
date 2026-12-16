@@ -273,4 +273,10 @@ export const en: Record<MessageKey, string> = {
   "reauth.failed": "The passkey check did not succeed. Type your password.",
   "reauth.wrong":
     "The app did not delete it: the password is wrong, or the check expired.",
+  "outbox.queued":
+    "You are offline. The device keeps the readings, and the app sends them when it is online again.",
+  "outbox.waiting":
+    "Waiting to send: {n} (the app sends them when it is online).",
+  "outbox.failed":
+    "The server did not accept some readings. Check them when you are online.",
 };

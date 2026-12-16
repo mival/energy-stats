@@ -2,6 +2,8 @@ import Link from "next/link";
 import { logout } from "@/app/(public)/login/actions";
 import { AccountMenu } from "@/components/account-menu";
 import { ClearFlash } from "@/components/clear-flash";
+import { OutboxSync } from "@/components/outbox-sync";
+import { ServiceWorker } from "@/components/service-worker";
 import { getT } from "@/i18n/server";
 import { requireUser } from "@/server/auth/session";
 
@@ -36,6 +38,12 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       </header>
       <main className="mx-auto w-full max-w-5xl flex-1 p-4">
         <ClearFlash />
+        <ServiceWorker />
+        <OutboxSync
+          userId={user.id}
+          waitingLabel={t("outbox.waiting")}
+          failedLabel={t("outbox.failed")}
+        />
         {children}
       </main>
     </>

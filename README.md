@@ -29,6 +29,8 @@ The user interface is in Czech (default) and English.
 - Real invoices of the supplier, compared with the consumption and the cost that the app calculates for the same period.
 - Login with email and password, or with a passkey (fingerprint, face or device PIN). There is no public registration. An admin creates the users.
   Each user creates and manages the passkeys on the page Account.
+- Install the app on a phone or a computer (web app manifest). The app opens pages that you opened before also without a network.
+  Readings that you save offline stay in the device (IndexedDB). The app sends them when the device is online again.
 - A delete of a place or a meter asks for the password or a passkey again. After a check, deletes work for 5 minutes.
 
 Planned: a comparison with Home Assistant energy statistics.

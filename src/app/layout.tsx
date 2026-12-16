@@ -7,6 +7,7 @@ export const metadata: Metadata = {
   title: "Energie",
   description: "Odečty elektřiny, plynu a vody",
   manifest: "/manifest.webmanifest",
+  icons: { icon: "/icon.svg", apple: "/icon-192.png" },
 };
 
 export const viewport: Viewport = {

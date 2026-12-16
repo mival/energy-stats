@@ -267,6 +267,11 @@ export const cs = {
   "reauth.failed": "Ověření pomocí passkey se nepodařilo. Zadejte heslo.",
   "reauth.wrong":
     "Smazání se nepovedlo: heslo není správné, nebo ověření vypršelo.",
+  "outbox.queued":
+    "Jste offline. Odečty jsou uložené v zařízení a aplikace je odešle po připojení.",
+  "outbox.waiting": "Čeká na odeslání: {n} (po připojení se odešle samo).",
+  "outbox.failed":
+    "Některé odečty server nepřijal. Zkontrolujte je po připojení.",
 } as const;
 
 export type MessageKey = keyof typeof cs;

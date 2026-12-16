@@ -55,6 +55,7 @@ export default async function ReadPage({
         </p>
       ) : (
         <ReadingsForm
+          userId={user.id}
           placeId={place.id}
           meters={formMeters}
           defaultReadAt={toLocalInput(new Date())}
@@ -79,6 +80,7 @@ export default async function ReadPage({
             oldFinalLow: t("reading.oldFinalLow"),
             lower: t("reading.lower"),
             addNote: t("reading.addNote"),
+            queued: t("outbox.queued"),
             save: t("common.save"),
           }}
         />
