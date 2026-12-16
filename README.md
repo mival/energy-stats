@@ -111,6 +111,19 @@ When `SMTP_HOST` and `SMTP_FROM` are set, the server checks the due readings eac
 
 Without SMTP the app sends no email, and the page Account does not show these settings.
 
+Example for a Seznam.cz mailbox:
+
+```sh
+SMTP_HOST=smtp.seznam.cz
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=name@seznam.cz
+SMTP_PASSWORD=...           # the mailbox password, or an application password with two-step login
+SMTP_FROM="Energie <name@seznam.cz>"   # the address must be the same as SMTP_USER
+```
+
+Use the same pattern for other providers. Most of them refuse a sender address that is not the login address.
+
 ## Weather normalization
 
 A cold winter needs more gas than a mild one. The normalization shows the gas consumption of each year for an average winter, so you can compare the years.
