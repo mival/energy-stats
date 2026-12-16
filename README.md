@@ -11,11 +11,16 @@ The user interface is in Czech (default) and English.
 - Consumption between readings, the daily average, and monthly values with a comparison of years.
   The app calculates the monthly values with linear interpolation between readings.
 - Prices and monthly advance payments for each meter. The app calculates the cost of each year and estimates the refund or the extra payment.
+- Two-tariff electricity meters (VT and NT). Each reading has a value for each tariff, and each tariff can have its own price.
+  The consumption is the sum of the two tariffs.
 - A forecast of the current year from the real months, last year and the average.
+- A reading reminder: each place has an interval in days (default 30, 0 turns it off).
+  The overview marks a meter when its reading is due and shows the date of the next reading for the other meters.
 - Edit and delete readings. A warning shows when a value is much higher than usual.
 - Meter replacement: record the final value of the old meter and the first value of the new meter.
 - Places with more than one member (a household), CSV import and export.
 - A full backup of your data as one JSON file (page Account). The photos are optional.
+  The backup has your places, meters, readings, prices and advance payments. It does not have users, members or passwords.
 - Login with email and password. There is no public registration. An admin creates the users.
 
 Planned: a comparison with Home Assistant energy statistics.
@@ -85,6 +90,16 @@ With [Dokploy](https://dokploy.com):
 2. Create an application from the Docker image `ghcr.io/<owner>/energy-stats:latest` (or from this repository with the Dockerfile).
 3. Set the environment variables. Set the domain and HTTPS.
 4. Optional: save the Dokploy deploy webhook URL as the repository secret `DOKPLOY_WEBHOOK_URL`. The "Docker image" workflow then calls it after the image push.
+
+## CSV format
+
+The import reads two formats. The separator can be `;` or `,`. A first row that is not data is a header.
+
+- Short: `date;value;note`.
+- Full (the export format): `date;value;type;old_meter_final_value;source;note;value_low;old_meter_final_value_low`.
+  The last two columns are the NT values of a two-tariff meter. They are empty for other meters. The import also reads the full format without these two columns.
+
+A date is `YYYY-MM-DD` or `D. M. YYYY`, with an optional time `HH:MM`. A decimal comma is permitted.
 
 ## Photo OCR
 
