@@ -111,6 +111,11 @@ export const en: Record<MessageKey, string> = {
   "account.newPassword": "New password (min. 10 characters)",
   "account.changePassword": "Change password",
   "account.wrongPassword": "The current password is not correct.",
+  "backup.title": "Data backup",
+  "backup.hint":
+    "Downloads all your places, meters, readings, prices and advance payments as a JSON file.",
+  "backup.photos": "Include reading photos (larger file)",
+  "backup.download": "Download backup",
   "validation.invalid": "Check the data.",
   "common.personName": "Name",
   "login.tooMany": "Too many attempts. Try again in 15 minutes.",

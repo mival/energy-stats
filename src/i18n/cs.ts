@@ -109,6 +109,11 @@ export const cs = {
   "account.newPassword": "Nové heslo (min. 10 znaků)",
   "account.changePassword": "Změnit heslo",
   "account.wrongPassword": "Současné heslo není správné.",
+  "backup.title": "Záloha dat",
+  "backup.hint":
+    "Stáhne všechna vaše místa, měřiče, odečty, ceny a zálohy jako soubor JSON.",
+  "backup.photos": "Včetně fotek odečtů (větší soubor)",
+  "backup.download": "Stáhnout zálohu",
   "validation.invalid": "Zkontrolujte zadané údaje.",
   "common.personName": "Jméno",
   "login.tooMany": "Příliš mnoho pokusů. Zkuste to za 15 minut.",

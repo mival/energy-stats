@@ -67,6 +67,21 @@ export default async function AccountPage({
             </div>
           </form>
         </Card>
+        <Card>
+          <h2 className="mb-1 font-medium">{t("backup.title")}</h2>
+          <p className="mb-3 text-sm text-muted">{t("backup.hint")}</p>
+          <form
+            action="/api/backup"
+            method="get"
+            className="flex flex-wrap items-center gap-3"
+          >
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" name="photos" />
+              {t("backup.photos")}
+            </label>
+            <Button variant="secondary">{t("backup.download")}</Button>
+          </form>
+        </Card>
       </div>
     </>
   );
