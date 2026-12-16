@@ -23,8 +23,10 @@ The user interface is in Czech (default) and English.
 - Meter replacement: record the final value of the old meter and the first value of the new meter.
 - Places with more than one member (a household), CSV import and export.
 - A full backup of your data as one JSON file (page Account), and a restore from it. The photos are optional.
-  The backup has your places, meters, readings, prices and advance payments. It does not have users, members or passwords.
-  The restore creates the places of the file as new places. It does not change or delete existing data.
+  The backup has your places, meters, readings, prices, advance payments and invoices. It does not have users, members or passwords.
+  The restore can create all places as new places, or add the data to the places and meters with the same name.
+  It never changes or deletes existing data. In the merge mode it skips readings at a time that the meter already has.
+- Real invoices of the supplier, compared with the consumption and the cost that the app calculates for the same period.
 - Login with email and password, or with a passkey (fingerprint, face or device PIN). There is no public registration. An admin creates the users.
   Each user creates and manages the passkeys on the page Account.
 

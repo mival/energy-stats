@@ -115,12 +115,14 @@ export const cs = {
   "backup.photos": "Včetně fotek odečtů (větší soubor)",
   "backup.download": "Stáhnout zálohu",
   "backup.restoreTitle": "Obnovit ze zálohy",
-  "backup.restoreHint":
-    "Vytvoří místa ze souboru zálohy jako nová místa. Stávající data se nemění.",
+  "backup.restoreHint": "Obnova nikdy nemění ani nemaže stávající data.",
+  "backup.mode": "Způsob obnovy",
+  "backup.modeNew": "Vytvořit všechna místa jako nová",
+  "backup.modeMerge":
+    "Doplnit do míst a měřidel se stejným názvem (chybějící vytvoří, odečty se stejným časem přeskočí)",
   "backup.file": "Soubor zálohy (JSON)",
   "backup.restore": "Obnovit",
-  "backup.restored":
-    "Obnoveno. Počet míst: {places}, počet odečtů: {readings}.",
+  "backup.restored": "Obnoveno. Nová místa: {places}, nové odečty: {readings}.",
   "backup.restoreError": "Soubor není platná záloha této aplikace.",
   "mail.title": "E-mailové připomínky",
   "mail.reminders": "Posílat e-mail, když je odečet na řadě",

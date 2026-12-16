@@ -117,11 +117,15 @@ export const en: Record<MessageKey, string> = {
   "backup.photos": "Include reading photos (larger file)",
   "backup.download": "Download backup",
   "backup.restoreTitle": "Restore from a backup",
-  "backup.restoreHint":
-    "Creates the places from the backup file as new places. Existing data does not change.",
+  "backup.restoreHint": "The restore never changes or deletes existing data.",
+  "backup.mode": "Restore mode",
+  "backup.modeNew": "Create all places as new places",
+  "backup.modeMerge":
+    "Add to the places and meters with the same name (creates the missing ones, skips readings at the same time)",
   "backup.file": "Backup file (JSON)",
   "backup.restore": "Restore",
-  "backup.restored": "Restored. Places: {places}, readings: {readings}.",
+  "backup.restored":
+    "Restored. New places: {places}, new readings: {readings}.",
   "backup.restoreError": "The file is not a valid backup of this app.",
   "mail.title": "Email reminders",
   "mail.reminders": "Send an email when a reading is due",

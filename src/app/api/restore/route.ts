@@ -1,7 +1,7 @@
 import { revalidatePath } from "next/cache";
 import { parseBackup } from "@/lib/backup-format";
 import { getCurrentUser } from "@/server/auth/session";
-import { restoreBackup } from "@/server/data/restore";
+import { type RestoreMode, restoreBackup } from "@/server/data/restore";
 
 const MAX_BYTES = 200 * 1024 * 1024;
 
@@ -22,8 +22,11 @@ export async function POST(request: Request) {
   if (length > MAX_BYTES) return back(request, "error=restore");
 
   let file: FormDataEntryValue | null;
+  let mode: RestoreMode = "new";
   try {
-    file = (await request.formData()).get("file");
+    const form = await request.formData();
+    file = form.get("file");
+    if (form.get("mode") === "merge") mode = "merge";
   } catch {
     return back(request, "error=restore");
   }
@@ -32,7 +35,7 @@ export async function POST(request: Request) {
   }
   const backup = parseBackup(await file.text());
   if (!backup) return back(request, "error=restore");
-  const result = await restoreBackup(user, backup);
+  const result = await restoreBackup(user, backup, mode);
   revalidatePath("/", "layout");
   return back(request, `restored=${result.places}&readings=${result.readings}`);
 }

@@ -142,6 +142,17 @@ export default async function AccountPage({
             encType="multipart/form-data"
             className="flex flex-wrap items-center gap-3"
           >
+            <fieldset className="grid w-full gap-1 text-sm">
+              <legend className="sr-only">{t("backup.mode")}</legend>
+              <label className="flex items-start gap-2">
+                <input type="radio" name="mode" value="new" defaultChecked />
+                <span>{t("backup.modeNew")}</span>
+              </label>
+              <label className="flex items-start gap-2">
+                <input type="radio" name="mode" value="merge" />
+                <span>{t("backup.modeMerge")}</span>
+              </label>
+            </fieldset>
             <Input
               type="file"
               name="file"
