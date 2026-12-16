@@ -43,12 +43,19 @@ const meterSchema = z.object({
         unitPrice: number.min(0),
         unitPriceLow: number.min(0).nullable().optional(),
         fixedPerMonth: number.min(0).default(0),
+        estimated: z.boolean().default(false),
       }),
     )
     .max(1000)
     .default([]),
   advancePayments: z
-    .array(z.object({ validFrom: day, perMonth: number.min(0) }))
+    .array(
+      z.object({
+        validFrom: day,
+        perMonth: number.min(0),
+        estimated: z.boolean().default(false),
+      }),
+    )
     .max(1000)
     .default([]),
   invoices: z

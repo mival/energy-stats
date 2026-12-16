@@ -38,7 +38,9 @@ describe("monthCost", () => {
       { validFrom: "2026-01-01", unitPrice: 5, fixedPerMonth: 150 },
     ];
     expect(monthCost(2026, 2, 100, prices)).toBe(650);
-    expect(monthCost(2025, 11, 100, prices)).toBeNull();
+    // Before the first price, the earliest price applies as an estimate.
+    expect(monthCost(2025, 11, 100, prices)).toBe(650);
+    expect(monthCost(2025, 11, 100, [])).toBeNull();
   });
 });
 
@@ -85,16 +87,39 @@ describe("yearBill", () => {
       advances: 3900,
       balance: 300,
       actualMonths: 12,
+      estimatedPrice: false,
     });
   });
 
-  it("has no cost when a month has no price", () => {
+  it("uses the earliest price before the first price, as an estimate", () => {
     const prices = [
       { validFrom: "2025-06-01", unitPrice: 2, fixedPerMonth: 0 },
     ];
     const bill = yearBill(2025, fullYear(2025, 100), prices, []);
+    expect(bill?.cost).toBe(12 * 200);
+    expect(bill?.estimatedPrice).toBe(true);
+  });
+
+  it("has no cost without any price", () => {
+    const bill = yearBill(2025, fullYear(2025, 100), [], []);
     expect(bill?.cost).toBeNull();
     expect(bill?.balance).toBeNull();
+    expect(bill?.estimatedPrice).toBe(false);
+  });
+
+  it("counts the months with an advance payment", () => {
+    const prices = [
+      { validFrom: "2025-01-01", unitPrice: 1, fixedPerMonth: 0 },
+    ];
+    const advances = [
+      { validFrom: "2025-09-15", perMonth: 100, estimated: true },
+    ];
+    const bill = yearBill(2025, fullYear(2025, 100), prices, advances);
+    // The advance from 15 September applies from October.
+    expect(bill?.advanceMonths).toBe(3);
+    expect(bill?.advances).toBe(300);
+    expect(bill?.estimatedAdvance).toBe(true);
+    expect(bill?.estimatedPrice).toBe(false);
   });
 });
 
@@ -157,6 +182,7 @@ describe("periodCost", () => {
     expect(periodCost("2026-01-01", "2026-02-28", readings, prices)).toEqual({
       consumption: 590,
       cost: 590 * 2 + 200,
+      estimatedPrice: false,
     });
   });
 
@@ -173,7 +199,7 @@ describe("periodCost", () => {
 
   it("returns a null cost without a price", () => {
     const r = periodCost("2026-01-01", "2026-01-31", readings, []);
-    expect(r).toEqual({ consumption: 310, cost: null });
+    expect(r).toEqual({ consumption: 310, cost: null, estimatedPrice: false });
   });
 
   it("prices the NT register apart", () => {
@@ -185,6 +211,6 @@ describe("periodCost", () => {
       [{ ...prices[0], unitPriceLow: 1 }],
       low,
     );
-    expect(r).toEqual({ consumption: 341, cost: 310 * 2 + 31 + 100 });
+    expect(r).toMatchObject({ consumption: 341, cost: 310 * 2 + 31 + 100 });
   });
 });

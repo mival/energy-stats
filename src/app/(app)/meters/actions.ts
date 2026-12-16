@@ -40,6 +40,7 @@ export async function addPrice(formData: FormData) {
   const fixed = formData.get("fixedPerMonth")
     ? amount(formData, "fixedPerMonth")
     : 0;
+  const estimated = formData.get("estimated") === "on";
   if (!validFrom || unitPrice === null || fixed === null) {
     redirect(`/meters/${meter.id}/edit?error=invalid#costs`);
   }
@@ -51,10 +52,11 @@ export async function addPrice(formData: FormData) {
       unitPrice,
       unitPriceLow,
       fixedPerMonth: fixed,
+      estimated,
     })
     .onConflictDoUpdate({
       target: [meterPrices.meterId, meterPrices.validFrom],
-      set: { unitPrice, unitPriceLow, fixedPerMonth: fixed },
+      set: { unitPrice, unitPriceLow, fixedPerMonth: fixed, estimated },
     });
   revalidatePath("/", "layout");
   redirect(`/meters/${meter.id}/edit?saved=1#costs`);
@@ -80,15 +82,16 @@ export async function addAdvance(formData: FormData) {
   const meter = await meterForUser(user, parseId(formData.get("meterId")));
   const validFrom = day(formData);
   const perMonth = amount(formData, "perMonth");
+  const estimated = formData.get("estimated") === "on";
   if (!validFrom || perMonth === null) {
     redirect(`/meters/${meter.id}/edit?error=invalid#costs`);
   }
   await db()
     .insert(advancePayments)
-    .values({ meterId: meter.id, validFrom, perMonth })
+    .values({ meterId: meter.id, validFrom, perMonth, estimated })
     .onConflictDoUpdate({
       target: [advancePayments.meterId, advancePayments.validFrom],
-      set: { perMonth },
+      set: { perMonth, estimated },
     });
   revalidatePath("/", "layout");
   redirect(`/meters/${meter.id}/edit?saved=1#costs`);

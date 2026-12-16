@@ -11,10 +11,17 @@ export type PriceRow = {
   /** Price of one unit in the low tariff (NT). Null = the same as unitPrice. */
   unitPriceLow?: number | null;
   fixedPerMonth: number;
+  /** True when the user is not sure about the price. */
+  estimated?: boolean | null;
 };
 
 /** A monthly advance payment from a day. */
-export type AdvanceRow = { validFrom: string; perMonth: number };
+export type AdvanceRow = {
+  validFrom: string;
+  perMonth: number;
+  /** True when the user is not sure about the amount. */
+  estimated?: boolean | null;
+};
 
 /** ISO date of the first day of a month. `month` 0 = January. */
 export function monthStart(year: number, month: number): string {
@@ -35,14 +42,31 @@ export function activeAt<T extends { validFrom: string }>(
   return found;
 }
 
-/** Cost of one month. The price at the start of the month applies to all of it. Null without a price. */
+/**
+ * The price on a day. Before the first price, the earliest price applies as an estimate.
+ * `assumed` is true for such an estimate and for a price that the user marked as not sure.
+ */
+export function priceAt<T extends PriceRow>(
+  prices: T[],
+  day: string,
+): { price: T; assumed: boolean } | undefined {
+  const active = activeAt(prices, day);
+  if (active) return { price: active, assumed: Boolean(active.estimated) };
+  let earliest: T | undefined;
+  for (const p of prices) {
+    if (!earliest || p.validFrom < earliest.validFrom) earliest = p;
+  }
+  return earliest ? { price: earliest, assumed: true } : undefined;
+}
+
+/** Cost of one month. The price at the start of the month applies to all of it. Null without any price. */
 export function monthCost(
   year: number,
   month: number,
   consumption: number,
   prices: PriceRow[],
 ): number | null {
-  const price = activeAt(prices, monthStart(year, month));
+  const price = priceAt(prices, monthStart(year, month))?.price;
   if (!price) return null;
   return round2(consumption * price.unitPrice + price.fixedPerMonth);
 }
@@ -146,6 +170,12 @@ export type YearBill = {
   balance: number | null;
   /** Months with real data. 12 = the full year is known. */
   actualMonths: number;
+  /** True when a month uses a price that is an estimate. */
+  estimatedPrice: boolean;
+  /** Months with an advance payment. Less than 12 = the advances of some months are not known. */
+  advanceMonths: number;
+  /** True when a month uses an advance payment that is an estimate. */
+  estimatedAdvance: boolean;
 };
 
 /**
@@ -168,16 +198,26 @@ export function yearBill(
     : null;
   let cost: number | null = 0;
   let advanceSum = 0;
+  let estimatedPrice = false;
+  let advanceMonths = 0;
+  let estimatedAdvance = false;
   for (const [i, m] of estimate.entries()) {
+    const day = monthStart(m.year, m.month);
+    const found = priceAt(prices, day);
     let c = monthCost(m.year, m.month, m.consumption, prices);
+    if (found?.assumed) estimatedPrice = true;
     const low = estimateLow?.[i].consumption ?? 0;
     if (c !== null && low > 0) {
-      const price = activeAt(prices, monthStart(m.year, m.month));
+      const price = found?.price;
       c = round2(c + low * (price?.unitPriceLow ?? price?.unitPrice ?? 0));
     }
     cost = cost === null || c === null ? null : cost + c;
-    advanceSum +=
-      activeAt(advances, monthStart(m.year, m.month))?.perMonth ?? 0;
+    const advance = activeAt(advances, day);
+    if (advance) {
+      advanceSum += advance.perMonth;
+      advanceMonths++;
+      if (advance.estimated) estimatedAdvance = true;
+    }
   }
   const consumption = round2(
     estimate.reduce((sum, m) => sum + m.consumption, 0) +
@@ -192,6 +232,9 @@ export function yearBill(
     advances: round2(advanceSum),
     balance: total === null ? null : round2(advanceSum - total),
     actualMonths: estimate.filter((m) => m.basis === "actual").length,
+    estimatedPrice: total !== null && estimatedPrice,
+    advanceMonths,
+    estimatedAdvance,
   };
 }
 
@@ -206,8 +249,10 @@ function isoOf(date: Date) {
 
 export type PeriodCost = {
   consumption: number;
-  /** Null when a part of the period has no price. */
+  /** Null when the meter has no price. */
   cost: number | null;
+  /** True when a part of the period uses a price that is an estimate. */
+  estimatedPrice: boolean;
 };
 
 /**
@@ -229,6 +274,7 @@ export function periodCost(
   if (end <= start) return null;
   let consumption = 0;
   let cost: number | null = 0;
+  let estimatedPrice = false;
   let segStart = start;
   while (segStart < end) {
     const monthBegin = new Date(segStart.getFullYear(), segStart.getMonth(), 1);
@@ -242,7 +288,9 @@ export function periodCost(
     if (c === null) return null;
     const cLow = low ? (consumptionBetween(low, segStart, segEnd) ?? 0) : 0;
     consumption += c + cLow;
-    const price = activeAt(prices, isoOf(segStart));
+    const found = priceAt(prices, isoOf(segStart));
+    const price = found?.price;
+    if (found?.assumed) estimatedPrice = true;
     if (!price || cost === null) {
       cost = null;
     } else {
@@ -259,6 +307,7 @@ export function periodCost(
   return {
     consumption: round2(consumption),
     cost: cost === null ? null : round2(cost),
+    estimatedPrice: cost !== null && estimatedPrice,
   };
 }
 

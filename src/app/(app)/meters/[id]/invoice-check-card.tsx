@@ -109,6 +109,11 @@ export function InvoiceCheckCard({
                       ) : (
                         money(app.cost)
                       )}
+                      {app.estimatedPrice ? (
+                        <div className="text-xs text-muted">
+                          {t("costs.priceEstimated")}
+                        </div>
+                      ) : null}
                       <div className="text-xs text-muted">
                         {number(app.consumption)} {meter.unit}
                       </div>

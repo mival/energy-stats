@@ -118,10 +118,15 @@ export async function backupOfUser(user: CurrentUser, withPhotos: boolean) {
               unitPrice: p.unitPrice,
               unitPriceLow: p.unitPriceLow,
               fixedPerMonth: p.fixedPerMonth,
+              estimated: p.estimated,
             })),
           advancePayments: advanceList
             .filter((a) => a.meterId === m.id)
-            .map((a) => ({ validFrom: a.validFrom, perMonth: a.perMonth })),
+            .map((a) => ({
+              validFrom: a.validFrom,
+              perMonth: a.perMonth,
+              estimated: a.estimated,
+            })),
           invoices: invoiceList
             .filter((i) => i.meterId === m.id)
             .map((i) => ({

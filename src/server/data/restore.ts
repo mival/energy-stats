@@ -186,6 +186,7 @@ export async function restoreBackup(
                 unitPrice: p.unitPrice,
                 unitPriceLow: p.unitPriceLow ?? null,
                 fixedPerMonth: p.fixedPerMonth,
+                estimated: p.estimated,
               })),
             )
             .onConflictDoNothing();
@@ -199,6 +200,7 @@ export async function restoreBackup(
                 meterId: id,
                 validFrom: a.validFrom,
                 perMonth: a.perMonth,
+                estimated: a.estimated,
               })),
             )
             .onConflictDoNothing();

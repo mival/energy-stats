@@ -218,7 +218,7 @@ export const cs = {
   "places.currencyHint": "Třípísmenný kód, např. CZK nebo EUR",
   "costs.title": "Ceny a zálohy",
   "costs.help":
-    "Zadejte cenu za jednotku včetně DPH a stálé měsíční poplatky. Cena platí od zadaného dne do další změny.",
+    "Zadejte cenu za jednotku včetně DPH a stálé měsíční poplatky. Cena platí od zadaného dne do další změny. Pro měsíce před první cenou se použije nejstarší cena jako odhad.",
   "costs.prices": "Ceny",
   "costs.advances": "Zálohy",
   "costs.validFrom": "Platí od",
@@ -256,6 +256,10 @@ export const cs = {
   "invoice.inApp": "Výpočet",
   "invoice.difference": "Rozdíl",
   "invoice.noReadings": "odečty nepokrývají období",
+  "costs.estimatedValue": "Odhad (nejistá hodnota)",
+  "costs.estimatedShort": "odhad",
+  "costs.priceEstimated": "odhad ceny",
+  "costs.advanceMonths": "zálohy známé za {n}/12 měsíců",
 } as const;
 
 export type MessageKey = keyof typeof cs;

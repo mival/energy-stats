@@ -176,6 +176,8 @@ export const meterPrices = pgTable(
     fixedPerMonth: numeric({ precision: 12, scale: 2, mode: "number" })
       .notNull()
       .default(0),
+    // True when the user is not sure about the price.
+    estimated: boolean().notNull().default(false),
     ...timestamps,
   },
   (t) => [
@@ -193,6 +195,8 @@ export const advancePayments = pgTable(
       .references(() => meters.id, { onDelete: "cascade" }),
     validFrom: date({ mode: "string" }).notNull(),
     perMonth: numeric({ precision: 12, scale: 2, mode: "number" }).notNull(),
+    // True when the user is not sure about the amount.
+    estimated: boolean().notNull().default(false),
     ...timestamps,
   },
   (t) => [

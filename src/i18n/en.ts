@@ -224,7 +224,7 @@ export const en: Record<MessageKey, string> = {
   "places.currencyHint": "Three-letter code, for example CZK or EUR",
   "costs.title": "Prices and advance payments",
   "costs.help":
-    "Type the price of one unit with tax and the fixed monthly fees. A price applies from its day until the next change.",
+    "Type the price of one unit with tax and the fixed monthly fees. A price applies from its day until the next change. Months before the first price use the earliest price as an estimate.",
   "costs.prices": "Prices",
   "costs.advances": "Advance payments",
   "costs.validFrom": "Valid from",
@@ -262,4 +262,8 @@ export const en: Record<MessageKey, string> = {
   "invoice.inApp": "Calculation",
   "invoice.difference": "Difference",
   "invoice.noReadings": "readings do not cover the period",
+  "costs.estimatedValue": "Estimate (not sure)",
+  "costs.estimatedShort": "estimate",
+  "costs.priceEstimated": "price is an estimate",
+  "costs.advanceMonths": "advances known for {n}/12 months",
 };

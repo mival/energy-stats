@@ -226,6 +226,19 @@ export default async function DashboardPage() {
                                     {money.format(Math.abs(bill.balance))}
                                   </span>
                                 ) : null}
+                                {bill.cost !== null &&
+                                (bill.estimatedPrice ||
+                                  (bill.advances > 0 &&
+                                    bill.advanceMonths < 12)) ? (
+                                  <span className="block text-xs text-muted">
+                                    {bill.advances > 0 &&
+                                    bill.advanceMonths < 12
+                                      ? t("costs.advanceMonths", {
+                                          n: bill.advanceMonths,
+                                        })
+                                      : t("costs.priceEstimated")}
+                                  </span>
+                                ) : null}
                               </dd>
                             </>
                           ) : null}

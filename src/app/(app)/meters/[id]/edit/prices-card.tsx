@@ -68,6 +68,12 @@ export function PricesCard({
                       ? `, ${t("tariff.low")} ${unitMoney(p.unitPriceLow)}/${meter.unit}`
                       : ""}
                     {p.fixedPerMonth > 0 ? ` + ${money(p.fixedPerMonth)}` : ""}
+                    {p.estimated ? (
+                      <span className="text-muted">
+                        {" "}
+                        ({t("costs.estimatedShort")})
+                      </span>
+                    ) : null}
                   </span>
                   <form action={deletePrice}>
                     <input type="hidden" name="meterId" value={meter.id} />
@@ -112,6 +118,10 @@ export function PricesCard({
                 pattern="[0-9 ]*[.,]?[0-9]*"
               />
             </Field>
+            <label className="flex items-center gap-2 self-end pb-2 text-sm">
+              <input type="checkbox" name="estimated" />
+              {t("costs.estimatedValue")}
+            </label>
             <div>
               <Button variant="secondary">{t("common.add")}</Button>
             </div>
@@ -133,6 +143,12 @@ export function PricesCard({
                 >
                   <span className="tabular-nums">
                     {formatDay(a.validFrom)}: {money(a.perMonth)}
+                    {a.estimated ? (
+                      <span className="text-muted">
+                        {" "}
+                        ({t("costs.estimatedShort")})
+                      </span>
+                    ) : null}
                   </span>
                   <form action={deleteAdvance}>
                     <input type="hidden" name="meterId" value={meter.id} />
@@ -161,6 +177,10 @@ export function PricesCard({
                 required
               />
             </Field>
+            <label className="flex items-center gap-2 self-end pb-2 text-sm">
+              <input type="checkbox" name="estimated" />
+              {t("costs.estimatedValue")}
+            </label>
             <div>
               <Button variant="secondary">{t("common.add")}</Button>
             </div>

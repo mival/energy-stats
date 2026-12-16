@@ -97,14 +97,31 @@ export function BillCard({
                     {b.cost === null ? (
                       <span className="text-muted">{t("costs.noPrice")}</span>
                     ) : (
-                      money(b.cost)
+                      <>
+                        {money(b.cost)}
+                        {b.estimatedPrice ? (
+                          <div className="text-xs text-muted">
+                            {t("costs.priceEstimated")}
+                          </div>
+                        ) : null}
+                      </>
                     )}
                   </td>
                   <td className="py-1 pr-4 text-right whitespace-nowrap">
                     {money(b.advances)}
+                    {advances.length > 0 && b.advanceMonths < 12 ? (
+                      <div className="text-xs text-muted">
+                        {t("costs.advanceMonths", { n: b.advanceMonths })}
+                      </div>
+                    ) : b.estimatedAdvance ? (
+                      <div className="text-xs text-muted">
+                        {t("costs.estimatedShort")}
+                      </div>
+                    ) : null}
                   </td>
                   <td className="py-1 pr-4 text-right whitespace-nowrap">
-                    {b.balance === null ? (
+                    {b.balance === null ||
+                    (advances.length > 0 && b.advanceMonths === 0) ? (
                       "–"
                     ) : (
                       <>
