@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ConfirmButton } from "@/components/confirm-button";
+import { IconLink } from "@/components/icons";
 import { MeterForm } from "@/components/meter-form";
 import {
   Button,
@@ -75,13 +76,12 @@ export default async function PlacePage({
                   {t(`kind.${m.kind}`)} · {m.unit}
                   {m.active ? "" : ` · ${t("meter.active")}: ${t("common.no")}`}
                 </span>
-                <ButtonLink
+                <IconLink
                   href={`/meters/${m.id}/edit`}
-                  variant="secondary"
+                  icon="pencil"
+                  label={t("meter.editMeter", { name: m.name })}
                   className="ml-auto"
-                >
-                  {t("common.edit")}
-                </ButtonLink>
+                />
               </li>
             ))}
           </ul>

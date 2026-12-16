@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { IconLink } from "@/components/icons";
 import { Sparkline } from "@/components/sparkline";
 import { ButtonLink, Card, PageTitle } from "@/components/ui";
 import { formatDate, formatNumber, intlLocale } from "@/i18n";
@@ -61,14 +62,14 @@ export default async function DashboardPage() {
         {places.map((place) => (
           <Card key={place.id}>
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-lg font-medium">
-                <Link
+              <div className="flex items-center gap-1">
+                <h2 className="text-lg font-medium">{place.name}</h2>
+                <IconLink
                   href={`/places/${place.id}`}
-                  className="hover:text-accent"
-                >
-                  {place.name}
-                </Link>
-              </h2>
+                  icon="gear"
+                  label={t("places.settingsOf", { name: place.name })}
+                />
+              </div>
               <ButtonLink href={`/places/${place.id}/read`}>
                 {t("dashboard.enterReadings")}
               </ButtonLink>
@@ -99,96 +100,103 @@ export default async function DashboardPage() {
                     ? Math.floor((Date.now() - last.readAt.getTime()) / DAY_MS)
                     : null;
                   return (
-                    <li key={meter.id}>
+                    <li
+                      key={meter.id}
+                      className="relative rounded-md border border-border p-3 has-[.tile-link:hover]:border-accent"
+                    >
+                      {/* The meter name is the link. Its ::after covers the tile, so all of the tile opens the meter. */}
+                      <div className="text-sm text-muted">
+                        {t(`kind.${meter.kind}`)}
+                      </div>
                       <Link
                         href={`/meters/${meter.id}`}
-                        className="block rounded-md border border-border p-3 hover:border-accent"
+                        className="tile-link font-medium after:absolute after:inset-0 after:rounded-md after:content-['']"
                       >
-                        <div className="text-sm text-muted">
-                          {t(`kind.${meter.kind}`)}
-                        </div>
-                        <div className="font-medium">{meter.name}</div>
-                        {last ? (
-                          <dl className="mt-2 grid grid-cols-2 gap-1 text-sm">
-                            <dt className="text-muted">
-                              {t("dashboard.lastReading")}
-                            </dt>
-                            <dd className="text-right tabular-nums">
-                              {formatNumber(locale, last.value)} {meter.unit}
-                              <br />
-                              <span className="text-muted">
-                                {formatDate(locale, last.readAt)} ·{" "}
-                                {daysAgo === 0
-                                  ? t("dashboard.today")
-                                  : t("dashboard.daysAgo", { n: daysAgo ?? 0 })}
-                              </span>
-                            </dd>
-                            {interval ? (
-                              <>
-                                <dt className="text-muted">
-                                  {t("dashboard.perDay")}
-                                </dt>
-                                <dd className="text-right tabular-nums">
-                                  {formatNumber(locale, interval.perDay, 2)}{" "}
-                                  {meter.unit}
-                                </dd>
-                              </>
-                            ) : null}
-                            {yoy ? (
-                              <>
-                                <dt className="text-muted">
-                                  {monthLabel(yoy)}
-                                </dt>
-                                <dd className="text-right tabular-nums">
-                                  {t("dashboard.vsLastYear", {
-                                    change: percent.format(yoy.change),
-                                  })}
-                                </dd>
-                              </>
-                            ) : null}
-                            {bill ? (
-                              <>
-                                <dt className="text-muted">
-                                  {t("dashboard.forecast", { year: thisYear })}
-                                </dt>
-                                <dd className="text-right tabular-nums">
-                                  {formatNumber(locale, bill.consumption, 0)}{" "}
-                                  {meter.unit}
-                                  {bill.cost !== null ? (
-                                    <>
-                                      <br />
-                                      {money.format(bill.cost)}
-                                    </>
-                                  ) : null}
-                                  {bill.balance !== null &&
-                                  bill.advances > 0 ? (
-                                    <span
-                                      className={`block ${bill.balance < 0 ? "text-danger" : "text-ok-fg"}`}
-                                    >
-                                      {bill.balance < 0
-                                        ? t("costs.extra")
-                                        : t("costs.refund")}{" "}
-                                      {money.format(Math.abs(bill.balance))}
-                                    </span>
-                                  ) : null}
-                                </dd>
-                              </>
-                            ) : null}
-                          </dl>
-                        ) : (
-                          <p className="mt-2 text-sm text-muted">
-                            {t("meter.noReadings")}
-                          </p>
-                        )}
-                        <Sparkline
-                          months={trend}
-                          label={t("dashboard.trend")}
-                          formatMonth={monthLabel}
-                          formatValue={(v) =>
-                            `${formatNumber(locale, v, 1)} ${meter.unit}`
-                          }
-                        />
+                        {meter.name}
                       </Link>
+                      <IconLink
+                        href={`/meters/${meter.id}/edit`}
+                        icon="gear"
+                        label={t("meter.settingsOf", { name: meter.name })}
+                        className="absolute top-1 right-1 z-10"
+                      />
+                      {last ? (
+                        <dl className="mt-2 grid grid-cols-2 gap-1 text-sm">
+                          <dt className="text-muted">
+                            {t("dashboard.lastReading")}
+                          </dt>
+                          <dd className="text-right tabular-nums">
+                            {formatNumber(locale, last.value)} {meter.unit}
+                            <br />
+                            <span className="text-muted">
+                              {formatDate(locale, last.readAt)} ·{" "}
+                              {daysAgo === 0
+                                ? t("dashboard.today")
+                                : t("dashboard.daysAgo", { n: daysAgo ?? 0 })}
+                            </span>
+                          </dd>
+                          {interval ? (
+                            <>
+                              <dt className="text-muted">
+                                {t("dashboard.perDay")}
+                              </dt>
+                              <dd className="text-right tabular-nums">
+                                {formatNumber(locale, interval.perDay, 2)}{" "}
+                                {meter.unit}
+                              </dd>
+                            </>
+                          ) : null}
+                          {yoy ? (
+                            <>
+                              <dt className="text-muted">{monthLabel(yoy)}</dt>
+                              <dd className="text-right tabular-nums">
+                                {t("dashboard.vsLastYear", {
+                                  change: percent.format(yoy.change),
+                                })}
+                              </dd>
+                            </>
+                          ) : null}
+                          {bill ? (
+                            <>
+                              <dt className="text-muted">
+                                {t("dashboard.forecast", { year: thisYear })}
+                              </dt>
+                              <dd className="text-right tabular-nums">
+                                {formatNumber(locale, bill.consumption, 0)}{" "}
+                                {meter.unit}
+                                {bill.cost !== null ? (
+                                  <>
+                                    <br />
+                                    {money.format(bill.cost)}
+                                  </>
+                                ) : null}
+                                {bill.balance !== null && bill.advances > 0 ? (
+                                  <span
+                                    className={`block ${bill.balance < 0 ? "text-danger" : "text-ok-fg"}`}
+                                  >
+                                    {bill.balance < 0
+                                      ? t("costs.extra")
+                                      : t("costs.refund")}{" "}
+                                    {money.format(Math.abs(bill.balance))}
+                                  </span>
+                                ) : null}
+                              </dd>
+                            </>
+                          ) : null}
+                        </dl>
+                      ) : (
+                        <p className="mt-2 text-sm text-muted">
+                          {t("meter.noReadings")}
+                        </p>
+                      )}
+                      <Sparkline
+                        months={trend}
+                        label={t("dashboard.trend")}
+                        formatMonth={monthLabel}
+                        formatValue={(v) =>
+                          `${formatNumber(locale, v, 1)} ${meter.unit}`
+                        }
+                      />
                     </li>
                   );
                 })}

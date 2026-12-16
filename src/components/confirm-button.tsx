@@ -1,6 +1,7 @@
 "use client";
 
 import { type ComponentProps, type ReactNode, useId } from "react";
+import { Icon, type IconName, iconControl, Tooltip } from "./icons";
 import { Button } from "./ui";
 
 /** Invoker command attributes. React types do not list them yet, React passes them to the DOM. */
@@ -17,27 +18,44 @@ export function ConfirmButton({
   confirmLabel,
   cancelLabel,
   children,
-  compact = false,
+  icon,
 }: {
   message: string;
   confirmLabel: string;
   cancelLabel: string;
+  /** The button text. With an icon, it is the accessible name and the tooltip. */
   children: ReactNode;
-  compact?: boolean;
+  /** Show only this icon on the button. */
+  icon?: IconName;
 }) {
   const id = useId();
   const dialogId = `confirm-${id}`;
   const titleId = `${dialogId}-title`;
+  const tip = `${dialogId}-tip`;
   return (
     <>
-      <Button
-        type="button"
-        variant="danger"
-        className={compact ? "px-2 py-0.5" : undefined}
-        {...invoke("show-modal", dialogId)}
-      >
-        {children}
-      </Button>
+      {icon ? (
+        <>
+          <button
+            type="button"
+            aria-label={String(children)}
+            className={`${iconControl} cursor-pointer hover:text-danger`}
+            {...invoke("show-modal", dialogId)}
+            {...({ interestfor: tip } as ComponentProps<"button">)}
+          >
+            <Icon name={icon} />
+          </button>
+          <Tooltip id={tip}>{String(children)}</Tooltip>
+        </>
+      ) : (
+        <Button
+          type="button"
+          variant="danger"
+          {...invoke("show-modal", dialogId)}
+        >
+          {children}
+        </Button>
+      )}
       <dialog
         id={dialogId}
         aria-labelledby={titleId}

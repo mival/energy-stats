@@ -35,7 +35,7 @@ export function PricesCard({
       message={t("common.confirmDelete")}
       confirmLabel={t("common.delete")}
       cancelLabel={t("common.cancel")}
-      compact
+      icon="bin"
     >
       {label}
     </ConfirmButton>
